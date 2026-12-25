@@ -425,8 +425,9 @@
           Roast &amp; Crumb
         </button>
 
-        <!-- Zone 2: Primary Single-Line Navigation -->
+        <!-- Zone 2: Primary Single-Line Navigation (hidden in customer QR mode) -->
         <nav
+          id="primary-nav"
           class="flex items-center gap-4 sm:gap-7 h-full text-xs sm:text-sm font-medium overflow-x-auto no-scrollbar"
           role="tablist"
           aria-label="Workspace sections"
@@ -2063,6 +2064,7 @@
             note: '',
           },
           detectedTable: '',
+          isCustomerMode: false,
           addDishVeg: true,
           lastQrUrl: '',
           qrInstance: null,
@@ -2080,6 +2082,7 @@
           if (tableParam && tableParam.trim()) {
             const cleanTable = tableParam.trim().slice(0, 40);
             state.detectedTable = cleanTable;
+            state.isCustomerMode = true;
             state.orderForm.ref = cleanTable;
             state.orderForm.type = 'Dine-In';
           }
@@ -2230,6 +2233,17 @@
             banner.classList.add('hidden');
           }
 
+          // Lock UI to Live Menu only when customer scans a table QR code
+          const primaryNav = document.getElementById('primary-nav');
+          const clearTableBtn = document.getElementById('clear-table-btn');
+          if (state.isCustomerMode) {
+            primaryNav.classList.add('hidden');
+            clearTableBtn.classList.add('hidden');
+          } else {
+            primaryNav.classList.remove('hidden');
+            clearTableBtn.classList.remove('hidden');
+          }
+
           // QR Card text
           document.getElementById('qr-card-shop-name').textContent = name;
           document.getElementById('qr-card-tagline').textContent = tagline;
@@ -2240,6 +2254,9 @@
 
         /* ---------- View Navigation ---------- */
         function switchView(nextView) {
+          if (state.isCustomerMode && nextView !== 'menu') {
+            nextView = 'menu';
+          }
           state.view = nextView;
           const views = ['menu', 'qr', 'owner'];
           views.forEach((v) => {
