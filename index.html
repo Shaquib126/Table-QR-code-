@@ -266,11 +266,21 @@
         }
       }
 
-      /* Dedicated Print Styling for Table QR Tent Card */
+      /* Batch QR code sizing */
+      .qr-batch-canvas img,
+      .qr-batch-canvas canvas,
+      .qr-batch-canvas svg {
+        display: block;
+        margin: 0 auto;
+        width: 156px !important;
+        height: 156px !important;
+      }
+
+      /* Dedicated Print Styling for Single & Batch Table QR Cards */
       @media print {
         @page {
           size: A4 portrait;
-          margin: 18mm;
+          margin: 12mm;
         }
 
         html,
@@ -291,7 +301,9 @@
         #view-owner,
         #cart-modal,
         #confirm-modal,
-        #qr-controls-panel {
+        #qr-controls-panel,
+        #qr-batch-controls,
+        #qr-batch-empty {
           display: none !important;
         }
 
@@ -302,20 +314,25 @@
           max-width: none !important;
         }
 
-        #qr-layout-grid {
+        /* Single Card Print Mode (default) */
+        body:not(.print-batch) #qr-batch-section {
+          display: none !important;
+        }
+
+        body:not(.print-batch) #qr-layout-grid {
           display: flex !important;
           justify-content: center !important;
           align-items: center !important;
-          min-height: 80vh !important;
+          min-height: 85vh !important;
         }
 
-        #qr-preview-column {
+        body:not(.print-batch) #qr-preview-column {
           width: 100% !important;
           max-width: 110mm !important;
           margin: 0 auto !important;
         }
 
-        #qr-print-card {
+        body:not(.print-batch) #qr-print-card {
           box-shadow: none !important;
           border: 1.5px dashed #a8a29e !important;
           border-radius: 20px !important;
@@ -323,6 +340,33 @@
           max-width: 105mm !important;
           margin: 0 auto !important;
           break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        /* Batch Table Grid Print Mode */
+        body.print-batch #qr-layout-grid {
+          display: none !important;
+        }
+
+        body.print-batch #qr-batch-section {
+          display: block !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+        }
+
+        body.print-batch #qr-batch-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 6mm !important;
+        }
+
+        body.print-batch .qr-batch-card {
+          box-shadow: none !important;
+          border: 1.25px dashed #a8a29e !important;
+          border-radius: 14px !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
         }
       }
     </style>
@@ -578,6 +622,35 @@
           ></div>
         </div>
 
+        <!-- Quick Re-Order ("Order Again") Bar -->
+        <button
+          id="repeat-order-bar"
+          type="button"
+          class="hidden w-full mb-5 px-4 py-3 rounded-2xl bg-brand-soft border border-brand/20 hover:border-brand text-left flex items-center justify-between gap-3 cursor-pointer transition-colors"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <svg
+              class="w-4 h-4 text-brand flex-shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span id="repeat-order-text" class="text-xs sm:text-sm font-semibold text-brand truncate tabular-nums">
+              Repeat last order
+            </span>
+          </div>
+          <span class="text-xs font-bold text-brand whitespace-nowrap shrink-0">
+            Order Again →
+          </span>
+        </button>
+
         <!-- Menu Grid -->
         <div
           id="menu-grid"
@@ -820,6 +893,90 @@
               </article>
             </div>
           </div>
+        </div>
+
+        <!-- Batch Table QR Code Print Grid (Tables 1–N) -->
+        <div id="qr-batch-section" class="mt-10 pt-8 border-t border-stone-200/80 space-y-5">
+          <div id="qr-batch-controls" class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-ink">Batch Table QR Code Print Grid</h2>
+                <p class="mt-1 text-xs text-stone-500 max-w-xl">
+                  Generate a 2-column A4 print-ready sheet for multiple tables at once (Tables 1–50).
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-end gap-3 shrink-0">
+                <div>
+                  <label for="qr-batch-from" class="block text-xs font-semibold text-stone-700 mb-1">
+                    From
+                  </label>
+                  <input
+                    id="qr-batch-from"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value="1"
+                    class="w-20 h-10 px-3 rounded-xl bg-stone-50 border border-stone-200 text-sm font-semibold text-ink tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label for="qr-batch-to" class="block text-xs font-semibold text-stone-700 mb-1">
+                    To
+                  </label>
+                  <input
+                    id="qr-batch-to"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value="6"
+                    class="w-20 h-10 px-3 rounded-xl bg-stone-50 border border-stone-200 text-sm font-semibold text-ink tabular-nums"
+                  />
+                </div>
+
+                <button
+                  id="qr-batch-generate-btn"
+                  type="button"
+                  class="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold brand-btn inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                >
+                  Generate All Tables
+                </button>
+
+                <button
+                  id="qr-batch-print-btn"
+                  type="button"
+                  class="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-stone-200 hover:border-stone-300 text-ink inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  <svg
+                    class="w-4 h-4 flex-shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                  Print All Cards
+                </button>
+              </div>
+            </div>
+            <p id="qr-batch-meta" class="hidden mt-3 text-xs font-medium text-stone-500"></p>
+          </div>
+
+          <div
+            id="qr-batch-empty"
+            class="bg-white border border-dashed border-stone-300 rounded-2xl p-8 text-center text-xs sm:text-sm text-stone-500 no-print"
+          >
+            Choose a table range above and click <strong class="text-ink">Generate All Tables</strong> to build your printable 2-column QR grid.
+          </div>
+
+          <div id="qr-batch-grid" class="hidden grid grid-cols-2 gap-4"></div>
         </div>
       </section>
 
@@ -1551,6 +1708,7 @@
           menu: 'menuflow_menu_v1',
           orders: 'menuflow_orders_v1',
           cart: 'menuflow_cart_v1',
+          lastOrder: 'menuflow_last_order',
         };
 
         /* ---------- Theme Presets (5 high-contrast options) ---------- */
@@ -1779,8 +1937,18 @@
           return '₹' + rounded.toLocaleString('en-IN');
         }
 
-        function sanitizePhone(phone) {
-          return String(phone || '').replace(/\D+/g, '');
+        function sanitizeWhatsAppNumber(raw) {
+          let digits = String(raw || '').replace(/\D+/g, '');
+          if (digits.length === 11 && digits.startsWith('0')) {
+            digits = digits.slice(1);
+          }
+          if (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) {
+            digits = '91' + digits;
+          }
+          if (digits.length < 11) {
+            return '';
+          }
+          return digits;
         }
 
         function getDefaultBaseUrl() {
@@ -1799,20 +1967,19 @@
           const cleanLabel = (tableLabel || 'Table 1').trim();
           try {
             const u = new URL(cleanBase);
-            if (cleanLabel) {
-              u.searchParams.set('table', cleanLabel);
-            } else {
-              u.searchParams.delete('table');
-            }
-            return u.toString();
+            u.searchParams.delete('table');
+            const baseStr = u.toString();
+            if (!cleanLabel) return baseStr;
+            const sep = baseStr.includes('?') ? '&' : '?';
+            return `${baseStr}${sep}table=${encodeURIComponent(cleanLabel)}`;
           } catch (_err) {
             const sep = cleanBase.includes('?') ? '&' : '?';
             return cleanBase + sep + 'table=' + encodeURIComponent(cleanLabel);
           }
         }
 
-        function buildWaUrl(phoneDigits, message) {
-          const clean = sanitizePhone(phoneDigits);
+        function buildWaUrl(phoneRaw, message) {
+          const clean = sanitizeWhatsAppNumber(phoneRaw);
           const encoded = encodeURIComponent(message);
           return clean ? `https://wa.me/${clean}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
         }
@@ -2035,7 +2202,7 @@
         function renderBranding() {
           const name = state.settings.businessName || 'Roast & Crumb';
           const tagline = state.settings.tagline || '';
-          const phone = sanitizePhone(state.settings.whatsappNumber);
+          const phone = sanitizeWhatsAppNumber(state.settings.whatsappNumber);
           const gst = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
 
           document.getElementById('brand-home-btn').textContent = name;
@@ -2128,9 +2295,71 @@
             .join('');
         }
 
+        /* ---------- Quick Re-Order ("Order Again") Helpers ---------- */
+        function getAvailableLastOrder() {
+          const saved = storageGet(STORAGE_KEYS.lastOrder, null);
+          if (!Array.isArray(saved) || saved.length === 0) return { items: [], count: 0, total: 0 };
+
+          const available = [];
+          let count = 0;
+          let total = 0;
+
+          saved.forEach((entry) => {
+            if (!entry || !entry.id) return;
+            const qty = Math.max(0, Math.round(Number(entry.qty) || 0));
+            if (qty <= 0) return;
+            const liveDish = state.menu.find((d) => d.id === entry.id && d.inStock);
+            if (!liveDish) return;
+            available.push({ id: liveDish.id, name: liveDish.name, price: liveDish.price, qty });
+            count += qty;
+            total += liveDish.price * qty;
+          });
+
+          return { items: available, count, total };
+        }
+
+        function renderRepeatOrderBar() {
+          const bar = document.getElementById('repeat-order-bar');
+          const textEl = document.getElementById('repeat-order-text');
+          if (!bar || !textEl) return;
+
+          const last = getAvailableLastOrder();
+          if (last.items.length === 0) {
+            bar.classList.add('hidden');
+            return;
+          }
+
+          textEl.textContent = `Repeat last order: ${last.count} ${
+            last.count === 1 ? 'item' : 'items'
+          } • ${formatINR(last.total)}`;
+          bar.classList.remove('hidden');
+        }
+
+        function handleRepeatLastOrder() {
+          const last = getAvailableLastOrder();
+          if (last.items.length === 0) {
+            renderRepeatOrderBar();
+            showToast('Previous items are no longer available.', 'error');
+            return;
+          }
+
+          const nextCart = {};
+          last.items.forEach((it) => {
+            nextCart[it.id] = it.qty;
+          });
+          state.cart = nextCart;
+          persistCart();
+          renderMenuView();
+          showToast(
+            `Added ${last.count} ${last.count === 1 ? 'item' : 'items'} from your last order.`,
+            'success'
+          );
+        }
+
         function renderMenuView() {
           renderBranding();
           renderCategoryTabs();
+          renderRepeatOrderBar();
 
           const q = state.filters.search.trim().toLowerCase();
           const filtered = state.menu.filter((dish) => {
@@ -2435,6 +2664,16 @@
           if (state.orders.length > 100) state.orders.length = 100;
           persistOrders();
 
+          // Save ordered items for Quick Re-Order ("Order Again")
+          const lastOrderItems = totals.items.map(({ dish, qty }) => ({
+            id: dish.id,
+            name: dish.name,
+            price: dish.price,
+            qty,
+          }));
+          storageSet(STORAGE_KEYS.lastOrder, lastOrderItems);
+          renderRepeatOrderBar();
+
           // Open WhatsApp via safe anchor click (popup/iframe friendly)
           openExternalLink(waUrl);
 
@@ -2558,6 +2797,91 @@
           showToast('QR code PNG downloaded.', 'success');
         }
 
+        /* ---------- Batch Table QR Code Print Grid ---------- */
+        function renderBatchQrGrid(showNotification) {
+          const fromInput = document.getElementById('qr-batch-from');
+          const toInput = document.getElementById('qr-batch-to');
+          let fromNum = Math.max(1, Math.min(50, Math.round(Number(fromInput.value) || 1)));
+          let toNum = Math.max(1, Math.min(50, Math.round(Number(toInput.value) || 6)));
+          if (toNum < fromNum) {
+            const tmp = fromNum;
+            fromNum = toNum;
+            toNum = tmp;
+          }
+          fromInput.value = String(fromNum);
+          toInput.value = String(toNum);
+
+          const baseUrl = (document.getElementById('qr-base-url').value || state.settings.qrBaseUrl || getDefaultBaseUrl()).trim();
+          const shopName = state.settings.businessName || 'Roast & Crumb';
+          const grid = document.getElementById('qr-batch-grid');
+          const empty = document.getElementById('qr-batch-empty');
+          const meta = document.getElementById('qr-batch-meta');
+
+          grid.innerHTML = '';
+          empty.classList.add('hidden');
+          grid.classList.remove('hidden');
+
+          const totalCards = toNum - fromNum + 1;
+          let usedFallback = false;
+
+          for (let n = fromNum; n <= toNum; n++) {
+            const tableLabel = `Table ${n}`;
+            const targetUrl = buildTableUrl(baseUrl, tableLabel);
+
+            const card = document.createElement('article');
+            card.className =
+              'qr-batch-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-center break-inside-avoid flex flex-col justify-between';
+
+            card.innerHTML = `
+              <div class="bg-brand text-white px-4 py-3">
+                <h3 class="text-sm sm:text-base font-extrabold tracking-tight truncate">${escapeHtml(
+                  shopName
+                )}</h3>
+              </div>
+              <div class="px-4 py-4 space-y-3 flex-1 flex flex-col items-center justify-center">
+                <span class="inline-block px-3 py-1 rounded-lg bg-brand-soft text-brand text-xs sm:text-sm font-bold tracking-wide">
+                  ${escapeHtml(tableLabel)}
+                </span>
+                <div class="qr-batch-canvas p-2.5 bg-white rounded-xl border border-stone-200 inline-flex items-center justify-center"></div>
+                <p class="text-[11px] font-medium text-stone-600 leading-snug">
+                  Scan to view menu &amp; order on WhatsApp
+                </p>
+              </div>
+            `;
+
+            grid.appendChild(card);
+            const canvasHost = card.querySelector('.qr-batch-canvas');
+
+            if (typeof window.QRCode !== 'undefined') {
+              try {
+                new window.QRCode(canvasHost, {
+                  text: targetUrl,
+                  width: 156,
+                  height: 156,
+                  colorDark: '#1c1917',
+                  colorLight: '#ffffff',
+                  correctLevel: window.QRCode.CorrectLevel.H,
+                });
+              } catch (_err) {
+                usedFallback = true;
+                renderOfflineQrFallback(canvasHost, targetUrl);
+              }
+            } else {
+              usedFallback = true;
+              renderOfflineQrFallback(canvasHost, targetUrl);
+            }
+          }
+
+          meta.classList.remove('hidden');
+          meta.textContent = usedFallback
+            ? `Generated ${totalCards} table ${totalCards === 1 ? 'card' : 'cards'} (Table ${fromNum}–${toNum}) · Offline preview shown.`
+            : `Generated ${totalCards} scannable table ${totalCards === 1 ? 'card' : 'cards'} (Table ${fromNum}–${toNum}).`;
+
+          if (showNotification) {
+            showToast(`Generated ${totalCards} table QR ${totalCards === 1 ? 'card' : 'cards'}.`, 'success');
+          }
+        }
+
         /* ---------- Render View 3: Owner Studio ---------- */
         function renderThemeSwatches() {
           const holder = document.getElementById('theme-swatches');
@@ -2590,10 +2914,10 @@
           document.getElementById('setting-gst').value = String(gst);
           document.getElementById('setting-gst-range').value = String(gst);
 
-          const cleanPhone = sanitizePhone(state.settings.whatsappNumber);
+          const cleanPhone = sanitizeWhatsAppNumber(state.settings.whatsappNumber);
           document.getElementById('setting-phone-hint').textContent = cleanPhone
             ? `Orders will open wa.me/${cleanPhone}`
-            : 'Leave empty to let customers pick a WhatsApp contact manually.';
+            : 'Enter a valid 10-digit Indian mobile or number with country code.';
 
           renderThemeSwatches();
         }
@@ -2894,6 +3218,9 @@
 
         /* ---------- Event Listeners ---------- */
         function bindEvents() {
+          // Quick Re-Order ("Order Again") Bar
+          document.getElementById('repeat-order-bar').addEventListener('click', handleRepeatLastOrder);
+
           // Top Navigation Tabs
           document.querySelectorAll('nav [data-view]').forEach((btn) => {
             btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
@@ -3073,6 +3400,9 @@
             state.settings.qrBaseUrl = e.target.value;
             persistSettings();
             renderQrView();
+            if (!document.getElementById('qr-batch-grid').classList.contains('hidden')) {
+              renderBatchQrGrid(false);
+            }
           });
           document.getElementById('qr-table-label').addEventListener('input', (e) => {
             state.settings.qrTableLabel = e.target.value;
@@ -3087,7 +3417,23 @@
             persistSettings();
             renderQrView();
           });
-          document.getElementById('qr-print-btn').addEventListener('click', () => window.print());
+          document.getElementById('qr-print-btn').addEventListener('click', () => {
+            document.body.classList.remove('print-batch');
+            window.print();
+          });
+          document.getElementById('qr-batch-generate-btn').addEventListener('click', () => {
+            renderBatchQrGrid(true);
+          });
+          document.getElementById('qr-batch-print-btn').addEventListener('click', () => {
+            if (document.getElementById('qr-batch-grid').classList.contains('hidden')) {
+              renderBatchQrGrid(false);
+            }
+            document.body.classList.add('print-batch');
+            window.print();
+          });
+          window.addEventListener('afterprint', () => {
+            document.body.classList.remove('print-batch');
+          });
           document.getElementById('qr-copy-link-btn').addEventListener('click', async () => {
             const ok = await copyTextToClipboard(state.lastQrUrl || '');
             showToast(ok ? 'Table QR link copied.' : 'Unable to copy link.', ok ? 'success' : 'error');
@@ -3116,10 +3462,10 @@
           document.getElementById('setting-phone').addEventListener('input', (e) => {
             state.settings.whatsappNumber = e.target.value;
             persistSettings();
-            const clean = sanitizePhone(e.target.value);
+            const clean = sanitizeWhatsAppNumber(e.target.value);
             document.getElementById('setting-phone-hint').textContent = clean
               ? `Orders will open wa.me/${clean}`
-              : 'Leave empty to let customers pick a WhatsApp contact manually.';
+              : 'Enter a valid 10-digit Indian mobile or number with country code.';
             renderBranding();
           });
 
