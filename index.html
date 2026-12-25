@@ -1,0 +1,3382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MenuFlow QR — Table QR &amp; WhatsApp Ordering Studio</title>
+    <meta
+      name="description"
+      content="Zero-backend Table QR menu, printable tent card generator, and WhatsApp ordering studio for cafes, restaurants, bakeries, dhabas, and cloud kitchens."
+    />
+    <meta property="og:title" content="MenuFlow QR — Table QR &amp; WhatsApp Ordering Studio" />
+    <meta
+      property="og:description"
+      content="Zero-backend Table QR menu, printable tent card generator, and WhatsApp ordering studio for cafes, restaurants, bakeries, dhabas, and cloud kitchens."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            },
+            colors: {
+              canvas: '#f8f6f3',
+              ink: '#1c1917',
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- qrcodejs via jsDelivr CDN (with graceful offline fallback in JS) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+
+    <style>
+      :root {
+        --brand: #7c2d12;
+        --brand-hover: #67240f;
+        --brand-soft: #f5ebe6;
+        --canvas: #f8f6f3;
+        --surface: #ffffff;
+        --ink: #1c1917;
+        --muted: #57534e;
+        --border: #e7e5e0;
+      }
+
+      html {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--canvas);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--canvas);
+        color: var(--ink);
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      /* Dynamic theme utility classes */
+      .bg-brand {
+        background-color: var(--brand);
+      }
+      .bg-brand-hover:hover {
+        background-color: var(--brand-hover);
+      }
+      .bg-brand-soft {
+        background-color: var(--brand-soft);
+      }
+      .text-brand {
+        color: var(--brand);
+      }
+      .border-brand {
+        border-color: var(--brand);
+      }
+      .ring-brand:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      .brand-btn {
+        background-color: var(--brand);
+        color: #ffffff;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 160ms ease;
+      }
+      .brand-btn:hover:not(:disabled) {
+        background-color: var(--brand-hover);
+      }
+      .brand-btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+      .brand-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Accessible focus ring across all interactive elements */
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      /* Indian FSSAI Veg / Non-Veg Badge */
+      .diet-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        flex-shrink: 0;
+        background-color: #ffffff;
+      }
+      .diet-badge-veg {
+        border: 1.5px solid #15803d;
+      }
+      .diet-badge-veg::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background-color: #15803d;
+      }
+      .diet-badge-nonveg {
+        border: 1.5px solid #b91c1c;
+      }
+      .diet-badge-nonveg::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background-color: #b91c1c;
+      }
+
+      /* Clean top nav active underline */
+      .nav-tab {
+        position: relative;
+        color: #57534e;
+        transition: color 150ms ease;
+      }
+      .nav-tab:hover {
+        color: #1c1917;
+      }
+      .nav-tab[aria-selected='true'] {
+        color: var(--brand);
+        font-weight: 600;
+      }
+      .nav-tab[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 2px;
+        background-color: var(--brand);
+        border-radius: 2px 2px 0 0;
+      }
+
+      /* Horizontal scroll container without ugly scrollbar */
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Subtle card hover */
+      .menu-card {
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 180ms ease;
+      }
+      @media (hover: hover) {
+        .menu-card:not(.is-sold-out):hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 24px -10px rgba(28, 25, 23, 0.12);
+          border-color: #d6d3d1;
+        }
+      }
+
+      /* Modal & Toast motion */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes sheetUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.99);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .modal-backdrop {
+        animation: fadeIn 160ms ease-out;
+      }
+      .modal-panel {
+        animation: sheetUp 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .toast-enter {
+        animation: sheetUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* Ensure qrcodejs img/canvas centers crisply */
+      #qr-canvas-holder img,
+      #qr-canvas-holder canvas {
+        display: block;
+        margin: 0 auto;
+        width: 210px !important;
+        height: 210px !important;
+      }
+
+      /* Range slider accent */
+      input[type='range'] {
+        accent-color: var(--brand);
+      }
+
+      /* Text balance for headings */
+      .text-balance {
+        text-wrap: balance;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Dedicated Print Styling for Table QR Tent Card */
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 18mm;
+        }
+
+        html,
+        body {
+          background: #ffffff !important;
+          color: #1c1917 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        .no-print,
+        header,
+        footer,
+        #table-banner,
+        #sticky-cart-bar,
+        #toast-container,
+        #view-menu,
+        #view-owner,
+        #cart-modal,
+        #confirm-modal,
+        #qr-controls-panel {
+          display: none !important;
+        }
+
+        #view-qr {
+          display: block !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          max-width: none !important;
+        }
+
+        #qr-layout-grid {
+          display: flex !important;
+          justify-content: center !important;
+          align-items: center !important;
+          min-height: 80vh !important;
+        }
+
+        #qr-preview-column {
+          width: 100% !important;
+          max-width: 110mm !important;
+          margin: 0 auto !important;
+        }
+
+        #qr-print-card {
+          box-shadow: none !important;
+          border: 1.5px dashed #a8a29e !important;
+          border-radius: 20px !important;
+          width: 100% !important;
+          max-width: 105mm !important;
+          margin: 0 auto !important;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen flex flex-col">
+    <!-- Table Auto-Detection Banner (visible only when ?table=... is active) -->
+    <div
+      id="table-banner"
+      class="hidden bg-brand text-white text-xs sm:text-sm no-print"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <svg
+            class="w-4 h-4 flex-shrink-0 opacity-90"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span class="truncate font-medium">
+            Ordering from <strong id="table-banner-label">Table 1</strong>
+          </span>
+        </div>
+        <button
+          id="clear-table-btn"
+          type="button"
+          class="text-white/85 hover:text-white underline underline-offset-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Change
+        </button>
+      </div>
+    </div>
+
+    <!-- Single-Line Top Navigation Header -->
+    <header
+      class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90 no-print"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
+        <!-- Zone 1: Brand Wordmark -->
+        <button
+          id="brand-home-btn"
+          type="button"
+          class="text-base sm:text-lg font-bold tracking-tight text-ink whitespace-nowrap shrink-0 truncate max-w-[160px] sm:max-w-[260px] cursor-pointer text-left"
+        >
+          Roast &amp; Crumb
+        </button>
+
+        <!-- Zone 2: Primary Single-Line Navigation -->
+        <nav
+          class="flex items-center gap-4 sm:gap-7 h-full text-xs sm:text-sm font-medium overflow-x-auto no-scrollbar"
+          role="tablist"
+          aria-label="Workspace sections"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="tab-menu"
+            data-view="menu"
+            aria-selected="true"
+            aria-controls="view-menu"
+            class="nav-tab h-full flex items-center whitespace-nowrap shrink-0 cursor-pointer px-0.5"
+          >
+            Live Menu
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-qr"
+            data-view="qr"
+            aria-selected="false"
+            aria-controls="view-qr"
+            class="nav-tab h-full flex items-center whitespace-nowrap shrink-0 cursor-pointer px-0.5"
+          >
+            QR Card
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-owner"
+            data-view="owner"
+            aria-selected="false"
+            aria-controls="view-owner"
+            class="nav-tab h-full flex items-center whitespace-nowrap shrink-0 cursor-pointer px-0.5"
+          >
+            Owner Studio
+          </button>
+        </nav>
+
+        <!-- Zone 3: Quick WhatsApp Assistance Action -->
+        <a
+          id="header-wa-link"
+          href="https://wa.me/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 hover:border-stone-300 bg-white text-ink text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+          aria-label="Message shop on WhatsApp"
+          title="Message shop on WhatsApp"
+        >
+          <svg
+            class="w-4 h-4 text-emerald-700 flex-shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+            ></path>
+          </svg>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Application Shell -->
+    <main class="flex-1">
+      <!-- ==================== VIEW 1: LIVE MENU ==================== -->
+      <section
+        id="view-menu"
+        role="tabpanel"
+        aria-labelledby="tab-menu"
+        class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-28 sm:pt-10"
+      >
+        <!-- Menu Editorial Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-stone-200/80">
+          <div class="max-w-2xl">
+            <h1
+              id="hero-shop-name"
+              class="text-2xl sm:text-4xl font-extrabold tracking-tight text-ink text-balance"
+            >
+              Roast &amp; Crumb
+            </h1>
+            <p id="hero-shop-tagline" class="mt-1.5 text-sm sm:text-base text-stone-600">
+              Specialty coffee, wood-fired bites &amp; artisan bakes
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
+              <span id="hero-dish-count">15 items</span>
+              <span aria-hidden="true">·</span>
+              <span id="hero-gst-label">5% GST applicable</span>
+              <span aria-hidden="true">·</span>
+              <span>Order directly on WhatsApp</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <a
+              id="hero-wa-assist-btn"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:border-stone-300 transition-colors whitespace-nowrap"
+            >
+              <svg
+                class="w-3.5 h-3.5 text-emerald-700 flex-shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                ></path>
+              </svg>
+              Ask for table help
+            </a>
+          </div>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="pt-5 pb-6 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-md">
+              <svg
+                class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="menu-search"
+                type="search"
+                placeholder="Search coffee, pasta, desserts..."
+                aria-label="Search menu dishes"
+                class="w-full h-11 pl-10 pr-9 rounded-xl bg-white border border-stone-200 text-sm text-ink placeholder:text-stone-400 transition-colors hover:border-stone-300"
+              />
+              <button
+                id="clear-search-btn"
+                type="button"
+                aria-label="Clear search"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-stone-400 hover:text-ink hover:bg-stone-100 flex items-center justify-center cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Interactive Diet & Bestseller Toggles -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="toggle-veg-btn"
+                type="button"
+                aria-pressed="false"
+                class="h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <span class="diet-badge diet-badge-veg" aria-hidden="true"></span>
+                Veg Only
+              </button>
+              <button
+                id="toggle-bestseller-btn"
+                type="button"
+                aria-pressed="false"
+                class="h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <span aria-hidden="true" class="text-amber-600">★</span>
+                Bestsellers
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Category Pill Tabs -->
+          <div
+            id="category-tabs"
+            class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+            role="tablist"
+            aria-label="Filter by category"
+          ></div>
+        </div>
+
+        <!-- Menu Grid -->
+        <div
+          id="menu-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+        ></div>
+
+        <!-- Empty Search/Filter State -->
+        <div
+          id="menu-empty-state"
+          class="hidden py-16 text-center bg-white border border-stone-200 rounded-2xl px-6"
+        >
+          <p class="text-3xl mb-3" aria-hidden="true">🍽️</p>
+          <h2 class="text-base font-semibold text-ink">No matching dishes found</h2>
+          <p class="text-sm text-stone-500 mt-1 max-w-sm mx-auto">
+            Try clearing your search or switching off the active dietary filters.
+          </p>
+          <button
+            id="reset-filters-btn"
+            type="button"
+            class="mt-5 px-4 py-2 rounded-lg text-xs font-semibold brand-btn cursor-pointer"
+          >
+            Show all items
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: QR CARD GENERATOR ==================== -->
+      <section
+        id="view-qr"
+        role="tabpanel"
+        aria-labelledby="tab-qr"
+        class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-24 sm:pt-10"
+      >
+        <div id="qr-layout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <!-- Left: Controls Panel -->
+          <div id="qr-controls-panel" class="lg:col-span-6 space-y-6 no-print">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink text-balance">
+                Printable Table QR Cards
+              </h1>
+              <p class="mt-2 text-sm text-stone-600 leading-relaxed max-w-xl">
+                Generate table-specific QR codes that auto-fill the customer's table number when
+                scanned. Print the tent card and place it on every table or counter.
+              </p>
+            </div>
+
+            <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-5">
+              <!-- Live Site URL -->
+              <div>
+                <label for="qr-base-url" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Live Menu URL (Vercel / GitHub Pages / Custom Domain)
+                </label>
+                <input
+                  id="qr-base-url"
+                  type="url"
+                  placeholder="https://your-cafe.vercel.app"
+                  class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink placeholder:text-stone-400"
+                />
+                <p class="mt-1.5 text-xs text-stone-500">
+                  Use your deployed HTTPS link so phone cameras open the menu directly.
+                </p>
+              </div>
+
+              <!-- Table / Zone Label -->
+              <div>
+                <label for="qr-table-label" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Table / Zone Label
+                </label>
+                <input
+                  id="qr-table-label"
+                  type="text"
+                  maxlength="32"
+                  placeholder="e.g., Table 1, Patio 4, Counter"
+                  class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink placeholder:text-stone-400"
+                />
+                <div class="mt-2.5 flex flex-wrap gap-1.5" id="qr-quick-presets">
+                  <button
+                    type="button"
+                    data-preset="Table 1"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Table 1
+                  </button>
+                  <button
+                    type="button"
+                    data-preset="Table 2"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Table 2
+                  </button>
+                  <button
+                    type="button"
+                    data-preset="Table 3"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Table 3
+                  </button>
+                  <button
+                    type="button"
+                    data-preset="Table 4"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Table 4
+                  </button>
+                  <button
+                    type="button"
+                    data-preset="Counter"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Counter
+                  </button>
+                  <button
+                    type="button"
+                    data-preset="Takeaway"
+                    class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer transition-colors"
+                  >
+                    Takeaway
+                  </button>
+                </div>
+              </div>
+
+              <!-- Generated Link Preview -->
+              <div class="pt-2 border-t border-stone-100">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-semibold text-stone-700">Encoded QR Link</span>
+                  <button
+                    id="qr-preview-table-btn"
+                    type="button"
+                    class="text-xs font-semibold text-brand hover:underline cursor-pointer"
+                  >
+                    Test on Live Menu
+                  </button>
+                </div>
+                <div
+                  id="qr-url-preview"
+                  class="px-3 py-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs text-stone-700 break-all tabular-nums"
+                ></div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button
+                  id="qr-print-btn"
+                  type="button"
+                  class="flex-1 min-w-[140px] h-11 px-4 rounded-xl text-sm font-semibold brand-btn inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <svg
+                    class="w-4 h-4 flex-shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                  Print Card
+                </button>
+                <button
+                  id="qr-copy-link-btn"
+                  type="button"
+                  class="h-11 px-4 rounded-xl text-sm font-semibold bg-white border border-stone-200 hover:border-stone-300 text-ink inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  Copy Link
+                </button>
+                <button
+                  id="qr-download-btn"
+                  type="button"
+                  class="h-11 px-4 rounded-xl text-sm font-semibold bg-white border border-stone-200 hover:border-stone-300 text-ink inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  Download PNG
+                </button>
+              </div>
+            </div>
+
+            <div class="text-xs text-stone-500 space-y-1 px-1">
+              <p>Print tip: Choose "Background graphics" in your browser print dialog to preserve your brand header color.</p>
+              <p>Cut along the outer border and fold in half for a crisp tabletop tent card, or insert into a 4×6 inch acrylic stand.</p>
+            </div>
+          </div>
+
+          <!-- Right: Live Printable Table Tent Card -->
+          <div id="qr-preview-column" class="lg:col-span-6 flex flex-col items-center">
+            <div class="w-full max-w-[380px]">
+              <p class="text-xs font-medium text-stone-500 mb-3 text-center no-print">
+                Live tent card preview
+              </p>
+
+              <article
+                id="qr-print-card"
+                class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden text-center"
+              >
+                <!-- Brand Accent Top Band -->
+                <div class="bg-brand text-white px-6 pt-7 pb-6">
+                  <h2
+                    id="qr-card-shop-name"
+                    class="text-2xl font-extrabold tracking-tight text-balance"
+                  >
+                    Roast &amp; Crumb
+                  </h2>
+                  <p id="qr-card-tagline" class="mt-1 text-xs text-white/85">
+                    Specialty coffee, wood-fired bites &amp; artisan bakes
+                  </p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="px-6 py-7 space-y-5">
+                  <div class="inline-block px-4 py-1.5 rounded-lg bg-brand-soft text-brand text-sm font-bold tracking-wide">
+                    <span id="qr-card-table-badge">Table 1</span>
+                  </div>
+
+                  <!-- QR Container -->
+                  <div class="flex flex-col items-center justify-center">
+                    <div
+                      id="qr-canvas-holder"
+                      class="p-4 bg-white rounded-2xl border border-stone-200 inline-flex items-center justify-center min-w-[244px] min-h-[244px]"
+                    ></div>
+                    <p id="qr-fallback-notice" class="hidden mt-2 text-xs text-amber-800 max-w-[240px]">
+                      Offline preview shown. Reconnect to generate a live scannable QR code.
+                    </p>
+                  </div>
+
+                  <div class="space-y-1">
+                    <p class="text-sm font-bold text-ink">
+                      Scan to view menu &amp; order on WhatsApp
+                    </p>
+                    <p class="text-xs text-stone-500">
+                      No app download needed · Instant order confirmation
+                    </p>
+                  </div>
+
+                  <div class="pt-4 border-t border-stone-100 flex items-center justify-center gap-2 text-xs text-stone-500">
+                    <span id="qr-card-phone-line">Powered by MenuFlow QR</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: OWNER ADMIN STUDIO ==================== -->
+      <section
+        id="view-owner"
+        role="tabpanel"
+        aria-labelledby="tab-owner"
+        class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-24 sm:pt-10 space-y-8"
+      >
+        <!-- Studio Header & Quick Section Links -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-stone-200/80">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+              Owner Admin Studio
+            </h1>
+            <p class="mt-1.5 text-sm text-stone-600">
+              All changes save automatically in your browser. Export JSON anytime for backup or handover.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <a
+              href="#studio-branding"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
+            >
+              Branding
+            </a>
+            <a
+              href="#studio-inventory"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
+            >
+              Menu Items
+            </a>
+            <a
+              href="#studio-orders"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
+            >
+              Orders
+            </a>
+            <a
+              href="#studio-backup"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-200 hover:border-stone-300 text-stone-700"
+            >
+              Backup
+            </a>
+          </div>
+        </div>
+
+        <!-- 1. Branding & WhatsApp Setup -->
+        <section id="studio-branding" class="scroll-mt-20 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-ink">1. Branding &amp; WhatsApp Setup</h2>
+            <p class="text-xs text-stone-500 mt-0.5">
+              Customize your shop details, GST tax rate, brand color, and WhatsApp destination number.
+            </p>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="setting-name" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                Business Name
+              </label>
+              <input
+                id="setting-name"
+                type="text"
+                maxlength="60"
+                placeholder="e.g., Roast & Crumb"
+                class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink"
+              />
+            </div>
+
+            <div>
+              <label for="setting-tagline" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                Tagline
+              </label>
+              <input
+                id="setting-tagline"
+                type="text"
+                maxlength="100"
+                placeholder="e.g., Specialty coffee & artisan bakes"
+                class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink"
+              />
+            </div>
+
+            <div>
+              <label for="setting-phone" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                Owner WhatsApp Number (with country code)
+              </label>
+              <input
+                id="setting-phone"
+                type="tel"
+                inputmode="numeric"
+                placeholder="e.g., 919876543210"
+                class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
+              />
+              <p id="setting-phone-hint" class="mt-1.5 text-xs text-stone-500">
+                Leave empty to let customers pick a WhatsApp contact manually.
+              </p>
+            </div>
+
+            <div>
+              <label for="setting-gst" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                GST Percentage (0–28%)
+              </label>
+              <div class="flex items-center gap-3">
+                <input
+                  id="setting-gst-range"
+                  type="range"
+                  min="0"
+                  max="28"
+                  step="1"
+                  class="flex-1 cursor-pointer"
+                />
+                <div class="relative w-24 shrink-0">
+                  <input
+                    id="setting-gst"
+                    type="number"
+                    min="0"
+                    max="28"
+                    step="0.5"
+                    class="w-full h-11 pl-3 pr-7 rounded-xl bg-stone-50 border border-stone-200 text-sm font-semibold text-ink tabular-nums text-right"
+                  />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-500 pointer-events-none">
+                    %
+                  </span>
+                </div>
+              </div>
+              <p class="mt-1.5 text-xs text-stone-500">
+                Set to 0% if your prices are already tax-inclusive or GST is not applicable.
+              </p>
+            </div>
+
+            <div class="md:col-span-2 pt-2 border-t border-stone-100">
+              <span class="block text-xs font-semibold text-stone-700 mb-2.5">
+                Brand Accent Color (5 presets)
+              </span>
+              <div id="theme-swatches" class="flex flex-wrap gap-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Menu Inventory Manager -->
+        <section id="studio-inventory" class="scroll-mt-20 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink">2. Menu Inventory Manager</h2>
+              <p class="text-xs text-stone-500 mt-0.5">
+                Add dishes, edit prices inline, toggle stock status instantly, or remove items.
+              </p>
+            </div>
+            <div class="text-xs font-medium text-stone-600 tabular-nums" id="inventory-summary">
+              15 total · 14 in stock
+            </div>
+          </div>
+
+          <!-- Add New Dish Form -->
+          <form
+            id="add-dish-form"
+            class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-4"
+          >
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-ink">Add New Dish</h3>
+              <button
+                type="reset"
+                class="text-xs font-medium text-stone-500 hover:text-ink cursor-pointer"
+              >
+                Clear form
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-4">
+                <label for="dish-name" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Dish Name *
+                </label>
+                <input
+                  id="dish-name"
+                  type="text"
+                  required
+                  maxlength="60"
+                  placeholder="e.g., Truffle Fries"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink"
+                />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="dish-category" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Category
+                </label>
+                <select
+                  id="dish-category"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink"
+                >
+                  <option value="Coffee">Coffee</option>
+                  <option value="Snacks">Snacks</option>
+                  <option value="Tea">Tea</option>
+                  <option value="Mains">Mains</option>
+                  <option value="Desserts">Desserts</option>
+                  <option value="Drinks">Drinks</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label for="dish-price" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Price (₹) *
+                </label>
+                <input
+                  id="dish-price"
+                  type="number"
+                  required
+                  min="1"
+                  max="99999"
+                  step="1"
+                  placeholder="220"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
+                />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="dish-emoji" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Emoji / Icon
+                </label>
+                <div class="flex gap-1.5">
+                  <input
+                    id="dish-emoji"
+                    type="text"
+                    maxlength="4"
+                    value="🍽️"
+                    class="w-12 h-10 px-1 text-center rounded-lg bg-stone-50 border border-stone-200 text-lg shrink-0"
+                  />
+                  <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="emoji-quick-bar">
+                    <button type="button" data-emoji="☕" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">☕</button>
+                    <button type="button" data-emoji="🍵" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🍵</button>
+                    <button type="button" data-emoji="🥪" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🥪</button>
+                    <button type="button" data-emoji="🍔" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🍔</button>
+                    <button type="button" data-emoji="🍝" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🍝</button>
+                    <button type="button" data-emoji="🍰" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🍰</button>
+                    <button type="button" data-emoji="🥤" class="w-8 h-10 rounded-lg hover:bg-stone-100 text-base cursor-pointer shrink-0">🥤</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-8">
+                <label for="dish-desc" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Description
+                </label>
+                <input
+                  id="dish-desc"
+                  type="text"
+                  maxlength="140"
+                  placeholder="Short appetizing description (e.g., Crispy hand-cut fries tossed with truffle oil & herbs)"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink"
+                />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-4 lg:pt-5">
+                <div class="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs font-semibold">
+                  <button
+                    type="button"
+                    id="dish-type-veg"
+                    data-veg="true"
+                    class="px-2.5 py-1.5 rounded-md bg-white text-emerald-800 shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span class="diet-badge diet-badge-veg" aria-hidden="true"></span>
+                    Veg
+                  </button>
+                  <button
+                    type="button"
+                    id="dish-type-nonveg"
+                    data-veg="false"
+                    class="px-2.5 py-1.5 rounded-md text-stone-600 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span class="diet-badge diet-badge-nonveg" aria-hidden="true"></span>
+                    Non-Veg
+                  </button>
+                </div>
+
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer select-none">
+                  <input
+                    id="dish-bestseller"
+                    type="checkbox"
+                    class="w-4 h-4 rounded border-stone-300 accent-[var(--brand)] cursor-pointer"
+                  />
+                  ★ Bestseller
+                </label>
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button
+                type="submit"
+                class="h-10 px-5 rounded-xl text-xs font-semibold brand-btn cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Dish to Menu
+              </button>
+            </div>
+          </form>
+
+          <!-- Inventory List -->
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <input
+                id="inventory-search"
+                type="search"
+                placeholder="Filter inventory by name or category..."
+                aria-label="Filter inventory"
+                class="w-full sm:max-w-xs h-9 px-3 rounded-lg bg-stone-50 border border-stone-200 text-xs text-ink placeholder:text-stone-400"
+              />
+              <span class="text-xs text-stone-500">
+                Edit price inline and press Enter (or click away) to save
+              </span>
+            </div>
+
+            <div id="inventory-list" class="divide-y divide-stone-100"></div>
+          </div>
+        </section>
+
+        <!-- 3. Placed Order History Log -->
+        <section id="studio-orders" class="scroll-mt-20 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-ink">3. WhatsApp Order Log</h2>
+              <p class="text-xs text-stone-500 mt-0.5">
+                Orders sent from this device are stored locally for quick reference and re-sending.
+              </p>
+            </div>
+            <button
+              id="clear-orders-btn"
+              type="button"
+              class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 cursor-pointer transition-colors"
+            >
+              Clear Log
+            </button>
+          </div>
+
+          <div id="orders-log-container" class="bg-white border border-stone-200 rounded-2xl overflow-hidden"></div>
+        </section>
+
+        <!-- 4. Export / Import JSON Backup -->
+        <section id="studio-backup" class="scroll-mt-20 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-ink">4. Backup, Handover &amp; Reset</h2>
+            <p class="text-xs text-stone-500 mt-0.5">
+              Download your entire branding, menu, and order log as JSON — ideal for agency handovers or restoring anytime.
+            </p>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center gap-3">
+            <button
+              id="export-json-btn"
+              type="button"
+              class="h-10 px-4 rounded-xl text-xs font-semibold brand-btn inline-flex items-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export JSON
+            </button>
+
+            <label
+              for="import-json-input"
+              class="h-10 px-4 rounded-xl text-xs font-semibold bg-white border border-stone-200 hover:border-stone-300 text-ink inline-flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Import JSON
+              <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" />
+            </label>
+
+            <button
+              id="reset-demo-btn"
+              type="button"
+              class="h-10 px-4 rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 cursor-pointer transition-colors sm:ml-auto"
+            >
+              Reset Demo Data
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="border-t border-stone-200/80 py-6 no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+        <span id="footer-copy">Roast &amp; Crumb · Zero-commission WhatsApp ordering</span>
+        <span>MenuFlow QR</span>
+      </div>
+    </footer>
+
+    <!-- Sticky Bottom Cart Bar (Live Menu only, visible when cart has items) -->
+    <div
+      id="sticky-cart-bar"
+      class="hidden fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 bg-gradient-to-t from-[#f8f6f3] via-[#f8f6f3]/95 to-transparent pointer-events-none no-print"
+    >
+      <div class="max-w-6xl mx-auto pointer-events-auto">
+        <button
+          id="open-cart-btn"
+          type="button"
+          class="w-full h-14 px-4 sm:px-6 rounded-2xl brand-btn shadow-lg shadow-stone-900/15 flex items-center justify-between gap-4 cursor-pointer"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <span
+              id="cart-bar-count"
+              class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-white/20 text-xs font-bold tabular-nums"
+            >
+              0
+            </span>
+            <div class="text-left leading-tight">
+              <div class="text-sm font-bold tabular-nums" id="cart-bar-total">₹0</div>
+              <div class="text-[11px] text-white/80" id="cart-bar-sub">incl. GST est.</div>
+            </div>
+          </div>
+
+          <span class="inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap shrink-0">
+            View Order
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== CART & WHATSAPP CHECKOUT MODAL ==================== -->
+    <div
+      id="cart-modal"
+      class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/50 backdrop-blur-sm modal-backdrop no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-modal-title"
+    >
+      <div
+        class="modal-panel w-full sm:max-w-lg max-h-[92vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+      >
+        <!-- Modal Header -->
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <h2 id="cart-modal-title" class="text-base font-bold text-ink">Your Order</h2>
+            <p class="text-xs text-stone-500" id="cart-modal-subtitle">Review items and send on WhatsApp</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="clear-cart-btn"
+              type="button"
+              class="text-xs font-semibold text-stone-500 hover:text-red-700 px-2.5 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer transition-colors"
+            >
+              Clear Cart
+            </button>
+            <button
+              id="close-cart-btn"
+              type="button"
+              aria-label="Close order modal"
+              class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-500 hover:text-ink flex items-center justify-center cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Body: Checkout View -->
+        <div id="cart-body-checkout" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+          <!-- Cart Items -->
+          <div id="cart-items-list" class="divide-y divide-stone-100"></div>
+
+          <!-- Inline clear confirmation (no browser confirm) -->
+          <div
+            id="clear-cart-confirm"
+            class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between gap-3"
+          >
+            <span class="text-xs font-medium text-red-900">Remove all items from your order?</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="clear-cart-cancel"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-700 bg-white border border-stone-200 cursor-pointer"
+              >
+                Keep
+              </button>
+              <button
+                id="clear-cart-yes"
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold text-white bg-red-700 hover:bg-red-800 cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Order Details Form -->
+          <div class="space-y-4 pt-2 border-t border-stone-100">
+            <!-- Order Type Segmented Selector -->
+            <div>
+              <span class="block text-xs font-semibold text-stone-700 mb-1.5">Order Type</span>
+              <div
+                id="order-type-group"
+                class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100"
+                role="radiogroup"
+                aria-label="Order type"
+              >
+                <button
+                  type="button"
+                  data-order-type="Dine-In"
+                  role="radio"
+                  aria-checked="true"
+                  class="py-2 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm cursor-pointer transition-colors"
+                >
+                  Dine-In
+                </button>
+                <button
+                  type="button"
+                  data-order-type="Takeaway"
+                  role="radio"
+                  aria-checked="false"
+                  class="py-2 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink cursor-pointer transition-colors"
+                >
+                  Takeaway
+                </button>
+                <button
+                  type="button"
+                  data-order-type="Delivery"
+                  role="radio"
+                  aria-checked="false"
+                  class="py-2 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink cursor-pointer transition-colors"
+                >
+                  Delivery
+                </button>
+              </div>
+            </div>
+
+            <!-- Table # / Customer Name -->
+            <div>
+              <label for="checkout-ref" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                Table # / Customer Name <span class="text-red-700">*</span>
+              </label>
+              <input
+                id="checkout-ref"
+                type="text"
+                maxlength="60"
+                placeholder="e.g., Table 4 or Rohan"
+                class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink placeholder:text-stone-400"
+              />
+              <p id="checkout-ref-error" class="hidden mt-1 text-xs font-medium text-red-700">
+                Please enter your table number or name before sending.
+              </p>
+            </div>
+
+            <!-- Special Instructions -->
+            <div>
+              <label for="checkout-note" class="block text-xs font-semibold text-stone-700 mb-1.5">
+                Special Instructions (optional)
+              </label>
+              <input
+                id="checkout-note"
+                type="text"
+                maxlength="140"
+                placeholder="e.g., Less spicy, no sugar, extra napkins"
+                class="w-full h-11 px-3.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-ink placeholder:text-stone-400"
+              />
+            </div>
+          </div>
+
+          <!-- Totals Breakdown -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-2 text-sm">
+            <div class="flex justify-between text-stone-600">
+              <span>Subtotal</span>
+              <span id="summary-subtotal" class="tabular-nums font-medium">₹0</span>
+            </div>
+            <div id="summary-gst-row" class="flex justify-between text-stone-600">
+              <span id="summary-gst-label">GST (5%)</span>
+              <span id="summary-gst" class="tabular-nums font-medium">₹0</span>
+            </div>
+            <div class="pt-2 border-t border-stone-200 flex justify-between text-base font-extrabold text-ink">
+              <span>Grand Total</span>
+              <span id="summary-total" class="tabular-nums">₹0</span>
+            </div>
+          </div>
+
+          <!-- Message Preview Toggle -->
+          <details class="group">
+            <summary class="text-xs font-semibold text-stone-500 hover:text-ink cursor-pointer select-none">
+              Preview formatted WhatsApp message
+            </summary>
+            <pre
+              id="whatsapp-preview-text"
+              class="mt-2 p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-700 whitespace-pre-wrap font-sans leading-relaxed"
+            ></pre>
+          </details>
+        </div>
+
+        <!-- Modal Body: Order Sent Confirmation View -->
+        <div id="cart-body-sent" class="hidden flex-1 overflow-y-auto px-5 py-8 text-center space-y-4">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-ink">Order ready on WhatsApp</h3>
+            <p class="text-sm text-stone-600 mt-1 max-w-sm mx-auto">
+              Your order message has been copied and logged. If WhatsApp didn't open automatically,
+              tap the button below to send it.
+            </p>
+          </div>
+          <div class="text-xs text-stone-500 tabular-nums" id="sent-order-meta"></div>
+          <div class="pt-2 flex flex-col gap-2.5 max-w-xs mx-auto">
+            <a
+              id="sent-wa-direct-link"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="h-11 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              Open WhatsApp to Send
+            </a>
+            <button
+              id="sent-new-order-btn"
+              type="button"
+              class="h-11 px-4 rounded-xl brand-btn text-sm font-semibold cursor-pointer"
+            >
+              Start New Order
+            </button>
+            <button
+              id="sent-keep-editing-btn"
+              type="button"
+              class="h-10 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-semibold cursor-pointer"
+            >
+              Back to Cart
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions (Checkout view) -->
+        <div
+          id="cart-footer-checkout"
+          class="px-5 py-4 border-t border-stone-100 bg-white flex items-center gap-2.5 shrink-0"
+        >
+          <button
+            id="copy-order-btn"
+            type="button"
+            class="h-12 px-4 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-ink text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            Copy Text
+          </button>
+          <button
+            id="send-wa-btn"
+            type="button"
+            class="flex-1 h-12 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
+          >
+            <svg
+              class="w-4 h-4 flex-shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+              ></path>
+            </svg>
+            Order on WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== REUSABLE IN-PAGE CONFIRM MODAL ==================== -->
+    <div
+      id="confirm-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/50 backdrop-blur-sm modal-backdrop no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+    >
+      <div class="modal-panel w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 space-y-4">
+        <div>
+          <h3 id="confirm-modal-title" class="text-base font-bold text-ink">Confirm action</h3>
+          <p id="confirm-modal-desc" class="text-sm text-stone-600 mt-1"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="confirm-cancel-btn"
+            type="button"
+            class="h-10 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-ink text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-ok-btn"
+            type="button"
+            class="h-10 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div
+      id="toast-container"
+      class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none no-print px-4 w-full max-w-md"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+      (function () {
+        'use strict';
+
+        /* ---------- Storage Keys ---------- */
+        const STORAGE_KEYS = {
+          settings: 'menuflow_settings_v1',
+          menu: 'menuflow_menu_v1',
+          orders: 'menuflow_orders_v1',
+          cart: 'menuflow_cart_v1',
+        };
+
+        /* ---------- Theme Presets (5 high-contrast options) ---------- */
+        const THEME_PRESETS = [
+          { name: 'Espresso Roast', hex: '#7c2d12', hover: '#65240e', soft: '#f6ebe6' },
+          { name: 'Forest Matcha', hex: '#166534', hover: '#14532d', soft: '#eaf4ee' },
+          { name: 'Cardamom Crimson', hex: '#9f1239', hover: '#881337', soft: '#f9ebef' },
+          { name: 'Cobalt Chai', hex: '#1e40af', hover: '#1e3a8a', soft: '#ebf0fa' },
+          { name: 'Saffron Amber', hex: '#b45309', hover: '#92400e', soft: '#faf0e3' },
+        ];
+
+        const BASE_CATEGORIES = ['All', 'Coffee', 'Snacks', 'Tea', 'Mains', 'Desserts', 'Drinks'];
+
+        /* ---------- Default Sample Data ---------- */
+        const DEFAULT_SETTINGS = {
+          businessName: 'Roast & Crumb',
+          tagline: 'Specialty coffee, wood-fired bites & artisan bakes',
+          whatsappNumber: '',
+          gstPercent: 5,
+          themeColor: '#7c2d12',
+          qrBaseUrl: '',
+          qrTableLabel: 'Table 1',
+        };
+
+        const DEFAULT_MENU = [
+          {
+            id: 'dish-01',
+            name: 'Classic Cold Brew',
+            category: 'Coffee',
+            price: 195,
+            emoji: '☕',
+            veg: true,
+            bestseller: true,
+            inStock: true,
+            description: '18-hour slow-steeped Chikmagalur Arabica served over crystal ice with orange zest.',
+          },
+          {
+            id: 'dish-02',
+            name: 'Cortado',
+            category: 'Coffee',
+            price: 170,
+            emoji: '☕',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Equal parts double ristretto and silky micro-foamed milk for a bold, smooth cup.',
+          },
+          {
+            id: 'dish-03',
+            name: 'Hazelnut Latte',
+            category: 'Coffee',
+            price: 220,
+            emoji: '☕',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Velvet steamed milk poured over house espresso and roasted hazelnut syrup.',
+          },
+          {
+            id: 'dish-04',
+            name: 'Masala Chai (Kulhad)',
+            category: 'Tea',
+            price: 80,
+            emoji: '🍵',
+            veg: true,
+            bestseller: true,
+            inStock: true,
+            description: 'Slow-simmered Assam tea infused with crushed ginger, cardamom, and cinnamon.',
+          },
+          {
+            id: 'dish-05',
+            name: 'Peach Iced Tea',
+            category: 'Tea',
+            price: 150,
+            emoji: '🧊',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Freshly brewed Darjeeling black tea shaken over ice with peach nectar and mint.',
+          },
+          {
+            id: 'dish-06',
+            name: 'Avocado Sourdough Toast',
+            category: 'Snacks',
+            price: 295,
+            emoji: '🥑',
+            veg: true,
+            bestseller: true,
+            inStock: true,
+            description: 'Smashed avocado, chili oil, pickled shallots, and toasted sesame on grilled sourdough.',
+          },
+          {
+            id: 'dish-07',
+            name: 'Paneer Tikka Croissant Melt',
+            category: 'Snacks',
+            price: 240,
+            emoji: '🥐',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Flaky butter croissant layered with smoky tandoori paneer, cheddar, and mint chutney.',
+          },
+          {
+            id: 'dish-08',
+            name: 'Crispy Chicken Strips',
+            category: 'Snacks',
+            price: 280,
+            emoji: '🍗',
+            veg: false,
+            bestseller: false,
+            inStock: true,
+            description: 'Buttermilk-brined chicken tenders in spiced panko crumbs with house garlic aioli.',
+          },
+          {
+            id: 'dish-09',
+            name: 'Peri-Peri Chicken Burger',
+            category: 'Mains',
+            price: 340,
+            emoji: '🍔',
+            veg: false,
+            bestseller: true,
+            inStock: true,
+            description: 'Flame-grilled chicken thigh glazed in peri-peri spice with slaw in a toasted brioche bun.',
+          },
+          {
+            id: 'dish-10',
+            name: 'Pesto Mushroom Pasta',
+            category: 'Mains',
+            price: 380,
+            emoji: '🍝',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Penne tossed with roasted mushrooms, basil-walnut pesto, cherry tomatoes, and parmesan.',
+          },
+          {
+            id: 'dish-11',
+            name: 'Smoked Chicken Arrabbiata',
+            category: 'Mains',
+            price: 410,
+            emoji: '🍝',
+            veg: false,
+            bestseller: false,
+            inStock: true,
+            description: 'Slow-cooked chili tomato sauce with tender smoked chicken and fresh sweet basil.',
+          },
+          {
+            id: 'dish-12',
+            name: 'Burnt Basque Cheesecake',
+            category: 'Desserts',
+            price: 290,
+            emoji: '🍰',
+            veg: true,
+            bestseller: true,
+            inStock: true,
+            description: 'Caramelized crust with a creamy vanilla bean center, served chilled.',
+          },
+          {
+            id: 'dish-13',
+            name: 'Dark Chocolate Fudge Brownie',
+            category: 'Desserts',
+            price: 185,
+            emoji: '🍫',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Warm 70% dark couverture walnut brownie dusted with flaky sea salt.',
+          },
+          {
+            id: 'dish-14',
+            name: 'Classic Mint Mojito',
+            category: 'Drinks',
+            price: 160,
+            emoji: '🥤',
+            veg: true,
+            bestseller: false,
+            inStock: true,
+            description: 'Garden mint muddled with fresh lime wedges, cane sugar, and sparkling soda.',
+          },
+          {
+            id: 'dish-15',
+            name: 'Seasonal Mango Cheesecake',
+            category: 'Desserts',
+            price: 310,
+            emoji: '🥭',
+            veg: true,
+            bestseller: false,
+            inStock: false,
+            description: 'Alphonso mango swirl over chilled cream cheese mousse on a butter biscuit base.',
+          },
+        ];
+
+        /* ---------- Safe localStorage Helpers ---------- */
+        function storageGet(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return parsed ?? fallback;
+          } catch (_err) {
+            return fallback;
+          }
+        }
+
+        function storageSet(key, value) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+            return true;
+          } catch (_err) {
+            return false;
+          }
+        }
+
+        /* ---------- Utility Helpers ---------- */
+        function escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function formatINR(amount) {
+          const rounded = Math.round(Number(amount) || 0);
+          return '₹' + rounded.toLocaleString('en-IN');
+        }
+
+        function sanitizePhone(phone) {
+          return String(phone || '').replace(/\D+/g, '');
+        }
+
+        function getDefaultBaseUrl() {
+          try {
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              return window.location.origin + window.location.pathname;
+            }
+          } catch (_err) {
+            // ignore
+          }
+          return 'https://your-cafe-menu.vercel.app/';
+        }
+
+        function buildTableUrl(baseUrl, tableLabel) {
+          const cleanBase = (baseUrl || getDefaultBaseUrl()).trim();
+          const cleanLabel = (tableLabel || 'Table 1').trim();
+          try {
+            const u = new URL(cleanBase);
+            if (cleanLabel) {
+              u.searchParams.set('table', cleanLabel);
+            } else {
+              u.searchParams.delete('table');
+            }
+            return u.toString();
+          } catch (_err) {
+            const sep = cleanBase.includes('?') ? '&' : '?';
+            return cleanBase + sep + 'table=' + encodeURIComponent(cleanLabel);
+          }
+        }
+
+        function buildWaUrl(phoneDigits, message) {
+          const clean = sanitizePhone(phoneDigits);
+          const encoded = encodeURIComponent(message);
+          return clean ? `https://wa.me/${clean}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+        }
+
+        function copyTextToClipboard(text) {
+          return new Promise((resolve) => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard
+                .writeText(text)
+                .then(() => resolve(true))
+                .catch(() => resolve(fallbackCopy(text)));
+            } else {
+              resolve(fallbackCopy(text));
+            }
+          });
+        }
+
+        function fallbackCopy(text) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return Boolean(ok);
+          } catch (_err) {
+            return false;
+          }
+        }
+
+        function openExternalLink(url) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+
+        function generateId(prefix) {
+          return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        function slugify(str) {
+          return String(str || 'menuflow')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'menuflow';
+        }
+
+        /* ---------- App State ---------- */
+        const storedSettings = storageGet(STORAGE_KEYS.settings, null);
+        const storedMenu = storageGet(STORAGE_KEYS.menu, null);
+        const storedOrders = storageGet(STORAGE_KEYS.orders, []);
+        const storedCart = storageGet(STORAGE_KEYS.cart, {});
+
+        const state = {
+          view: 'menu',
+          settings: Object.assign({}, DEFAULT_SETTINGS, storedSettings || {}),
+          menu: Array.isArray(storedMenu) && storedMenu.length > 0 ? storedMenu : DEFAULT_MENU.slice(),
+          orders: Array.isArray(storedOrders) ? storedOrders : [],
+          cart: storedCart && typeof storedCart === 'object' ? storedCart : {},
+          filters: {
+            search: '',
+            category: 'All',
+            vegOnly: false,
+            bestsellerOnly: false,
+            inventorySearch: '',
+          },
+          orderForm: {
+            type: 'Dine-In',
+            ref: '',
+            note: '',
+          },
+          detectedTable: '',
+          addDishVeg: true,
+          lastQrUrl: '',
+          qrInstance: null,
+          pendingConfirmAction: null,
+        };
+
+        if (!state.settings.qrBaseUrl) {
+          state.settings.qrBaseUrl = getDefaultBaseUrl();
+        }
+
+        /* Detect ?table=<name> from URL query string on page load */
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const tableParam = params.get('table');
+          if (tableParam && tableParam.trim()) {
+            const cleanTable = tableParam.trim().slice(0, 40);
+            state.detectedTable = cleanTable;
+            state.orderForm.ref = cleanTable;
+            state.orderForm.type = 'Dine-In';
+          }
+        } catch (_err) {
+          // ignore
+        }
+
+        /* ---------- Persistence ---------- */
+        function persistSettings() {
+          storageSet(STORAGE_KEYS.settings, state.settings);
+        }
+        function persistMenu() {
+          storageSet(STORAGE_KEYS.menu, state.menu);
+        }
+        function persistOrders() {
+          storageSet(STORAGE_KEYS.orders, state.orders);
+        }
+        function persistCart() {
+          storageSet(STORAGE_KEYS.cart, state.cart);
+        }
+
+        /* ---------- Theme Engine ---------- */
+        function applyTheme(hex) {
+          const preset = THEME_PRESETS.find((p) => p.hex.toLowerCase() === String(hex).toLowerCase()) || THEME_PRESETS[0];
+          const root = document.documentElement;
+          root.style.setProperty('--brand', preset.hex);
+          root.style.setProperty('--brand-hover', preset.hover);
+          root.style.setProperty('--brand-soft', preset.soft);
+          state.settings.themeColor = preset.hex;
+        }
+
+        /* ---------- Toast Notification System ---------- */
+        function showToast(message, tone) {
+          const container = document.getElementById('toast-container');
+          if (!container) return;
+
+          const toast = document.createElement('div');
+          const bgClass =
+            tone === 'error'
+              ? 'bg-red-800 text-white'
+              : tone === 'success'
+              ? 'bg-emerald-800 text-white'
+              : 'bg-stone-900 text-white';
+
+          toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${bgClass} max-w-full text-center`;
+          toast.textContent = message;
+          container.appendChild(toast);
+
+          window.setTimeout(() => {
+            toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(6px)';
+            window.setTimeout(() => toast.remove(), 200);
+          }, 2600);
+        }
+
+        /* ---------- In-Page Confirm Modal (zero window.confirm) ---------- */
+        function openConfirmModal(title, description, confirmLabel, onConfirm) {
+          state.pendingConfirmAction = onConfirm;
+          document.getElementById('confirm-modal-title').textContent = title;
+          document.getElementById('confirm-modal-desc').textContent = description;
+          document.getElementById('confirm-ok-btn').textContent = confirmLabel || 'Confirm';
+          document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+          state.pendingConfirmAction = null;
+          document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        /* ---------- Pricing & WhatsApp Message Engine ---------- */
+        function getCartItems() {
+          const items = [];
+          Object.keys(state.cart).forEach((id) => {
+            const qty = Number(state.cart[id]) || 0;
+            if (qty <= 0) return;
+            const dish = state.menu.find((d) => d.id === id);
+            if (!dish) return;
+            items.push({ dish, qty, lineTotal: dish.price * qty });
+          });
+          return items;
+        }
+
+        function calculateTotals() {
+          const items = getCartItems();
+          const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+          const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
+          const gstPercent = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
+          const gstAmount = Math.round((subtotal * gstPercent) / 100);
+          const grandTotal = subtotal + gstAmount;
+          return { items, itemCount, subtotal, gstPercent, gstAmount, grandTotal };
+        }
+
+        function buildOrderMessage(totals, refText, orderType, noteText) {
+          const shop = state.settings.businessName || 'Cafe';
+          const lines = [];
+          lines.push(`*New Order — ${shop}*`);
+          lines.push(`Order Type: ${orderType || 'Dine-In'}`);
+          lines.push(`Table / Name: ${(refText || 'Walk-in').trim()}`);
+          lines.push('');
+          lines.push('Items:');
+          totals.items.forEach(({ dish, qty, lineTotal }) => {
+            lines.push(`• ${dish.name} × ${qty} = ${formatINR(lineTotal)}`);
+          });
+          lines.push('');
+          lines.push(`Subtotal: ${formatINR(totals.subtotal)}`);
+          if (totals.gstPercent > 0) {
+            lines.push(`GST (${totals.gstPercent}%): ${formatINR(totals.gstAmount)}`);
+          }
+          lines.push(`*Grand Total: ${formatINR(totals.grandTotal)}*`);
+          const cleanNote = String(noteText || '').trim();
+          if (cleanNote) {
+            lines.push('');
+            lines.push(`Note: ${cleanNote}`);
+          }
+          return lines.join('\n');
+        }
+
+        /* ---------- Branding Sync ---------- */
+        function renderBranding() {
+          const name = state.settings.businessName || 'Roast & Crumb';
+          const tagline = state.settings.tagline || '';
+          const phone = sanitizePhone(state.settings.whatsappNumber);
+          const gst = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
+
+          document.getElementById('brand-home-btn').textContent = name;
+          document.getElementById('hero-shop-name').textContent = name;
+          document.getElementById('hero-shop-tagline').textContent = tagline;
+          document.getElementById('hero-dish-count').textContent = `${state.menu.length} items`;
+          document.getElementById('hero-gst-label').textContent =
+            gst > 0 ? `${gst}% GST applicable` : 'No extra GST';
+          document.getElementById('footer-copy').textContent = `${name} · Direct WhatsApp ordering`;
+
+          // Quick WhatsApp contact links
+          const assistText = state.detectedTable
+            ? `Hi ${name}, I need assistance at ${state.detectedTable}.`
+            : `Hi ${name}, I have a question about your menu.`;
+          const assistUrl = buildWaUrl(phone, assistText);
+          document.getElementById('header-wa-link').href = assistUrl;
+          document.getElementById('hero-wa-assist-btn').href = assistUrl;
+
+          // Table banner
+          const banner = document.getElementById('table-banner');
+          if (state.detectedTable) {
+            document.getElementById('table-banner-label').textContent = state.detectedTable;
+            banner.classList.remove('hidden');
+          } else {
+            banner.classList.add('hidden');
+          }
+
+          // QR Card text
+          document.getElementById('qr-card-shop-name').textContent = name;
+          document.getElementById('qr-card-tagline').textContent = tagline;
+          document.getElementById('qr-card-phone-line').textContent = phone
+            ? `WhatsApp: +${phone}`
+            : 'Powered by MenuFlow QR';
+        }
+
+        /* ---------- View Navigation ---------- */
+        function switchView(nextView) {
+          state.view = nextView;
+          const views = ['menu', 'qr', 'owner'];
+          views.forEach((v) => {
+            const tab = document.getElementById(`tab-${v}`);
+            const section = document.getElementById(`view-${v}`);
+            const isActive = v === nextView;
+            tab.setAttribute('aria-selected', String(isActive));
+            section.classList.toggle('hidden', !isActive);
+          });
+
+          renderCartBar();
+
+          if (nextView === 'qr') {
+            renderQrView();
+          } else if (nextView === 'owner') {
+            renderOwnerView();
+          } else {
+            renderMenuView();
+          }
+
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        /* ---------- Category List Helper ---------- */
+        function getAllCategories() {
+          const set = new Set(BASE_CATEGORIES);
+          state.menu.forEach((d) => {
+            if (d.category && d.category.trim()) set.add(d.category.trim());
+          });
+          return Array.from(set);
+        }
+
+        /* ---------- Render View 1: Live Menu ---------- */
+        function renderCategoryTabs() {
+          const holder = document.getElementById('category-tabs');
+          const categories = getAllCategories();
+          if (!categories.includes(state.filters.category)) {
+            state.filters.category = 'All';
+          }
+
+          holder.innerHTML = categories
+            .map((cat) => {
+              const active = state.filters.category === cat;
+              const cls = active
+                ? 'bg-brand text-white border-brand shadow-sm'
+                : 'bg-white text-stone-700 border-stone-200 hover:border-stone-300 hover:text-ink';
+              return `<button type="button" role="tab" aria-selected="${active}" data-cat="${escapeHtml(
+                cat
+              )}" class="h-9 px-4 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${cls}">${escapeHtml(
+                cat
+              )}</button>`;
+            })
+            .join('');
+        }
+
+        function renderMenuView() {
+          renderBranding();
+          renderCategoryTabs();
+
+          const q = state.filters.search.trim().toLowerCase();
+          const filtered = state.menu.filter((dish) => {
+            if (state.filters.category !== 'All' && dish.category !== state.filters.category) {
+              return false;
+            }
+            if (state.filters.vegOnly && !dish.veg) return false;
+            if (state.filters.bestsellerOnly && !dish.bestseller) return false;
+            if (q) {
+              const hay = `${dish.name} ${dish.description} ${dish.category}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+          const grid = document.getElementById('menu-grid');
+          const empty = document.getElementById('menu-empty-state');
+
+          if (filtered.length === 0) {
+            grid.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+          }
+
+          empty.classList.add('hidden');
+          grid.innerHTML = filtered
+            .map((dish) => {
+              const qty = Number(state.cart[dish.id]) || 0;
+              const soldOut = !dish.inStock;
+              const badgeClass = dish.veg ? 'diet-badge-veg' : 'diet-badge-nonveg';
+              const dietLabel = dish.veg ? 'Vegetarian' : 'Non-vegetarian';
+
+              const metaParts = [];
+              if (dish.bestseller) metaParts.push('<span class="text-amber-700 font-semibold">★ Bestseller</span>');
+              metaParts.push(`<span>${escapeHtml(dish.category)}</span>`);
+              if (soldOut) metaParts.push('<span class="text-red-700 font-semibold">Sold Out</span>');
+
+              let actionHtml = '';
+              if (soldOut) {
+                actionHtml = `<span class="h-9 px-3.5 rounded-lg bg-stone-100 text-stone-400 text-xs font-semibold inline-flex items-center select-none whitespace-nowrap">Sold Out</span>`;
+              } else if (qty === 0) {
+                actionHtml = `<button type="button" data-action="add" data-id="${escapeHtml(
+                  dish.id
+                )}" class="h-9 px-4 rounded-lg border border-brand text-brand bg-white hover:bg-brand-soft text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer transition-colors">ADD +</button>`;
+              } else {
+                actionHtml = `
+                  <div class="inline-flex items-center h-9 rounded-lg brand-btn overflow-hidden shrink-0">
+                    <button type="button" aria-label="Decrease quantity of ${escapeHtml(
+                      dish.name
+                    )}" data-action="dec" data-id="${escapeHtml(
+                  dish.id
+                )}" class="w-8 h-full flex items-center justify-center hover:bg-black/10 text-base font-bold cursor-pointer">−</button>
+                    <span class="min-w-[26px] text-center text-xs font-bold tabular-nums">${qty}</span>
+                    <button type="button" aria-label="Increase quantity of ${escapeHtml(
+                      dish.name
+                    )}" data-action="inc" data-id="${escapeHtml(
+                  dish.id
+                )}" class="w-8 h-full flex items-center justify-center hover:bg-black/10 text-base font-bold cursor-pointer">+</button>
+                  </div>
+                `;
+              }
+
+              return `
+                <article class="menu-card ${
+                  soldOut ? 'is-sold-out opacity-70' : ''
+                } bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+                  <div class="flex items-start gap-3.5">
+                    <!-- Emoji / Icon Slot -->
+                    <div class="w-16 h-16 rounded-xl bg-stone-100/90 flex items-center justify-center text-3xl shrink-0 select-none ${
+                      soldOut ? 'grayscale opacity-75' : ''
+                    }" aria-hidden="true">${escapeHtml(dish.emoji || '🍽️')}</div>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-start gap-2">
+                        <span class="diet-badge ${badgeClass} mt-0.5" title="${dietLabel}" aria-label="${dietLabel}"></span>
+                        <h3 class="text-[15px] font-bold text-ink leading-snug">${escapeHtml(dish.name)}</h3>
+                      </div>
+
+                      <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-stone-500">
+                        ${metaParts.join('<span aria-hidden="true">·</span>')}
+                      </div>
+
+                      <p class="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-2">${escapeHtml(
+                        dish.description || ''
+                      )}</p>
+                    </div>
+                  </div>
+
+                  <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
+                    <span class="text-base font-bold text-ink tabular-nums">${formatINR(dish.price)}</span>
+                    ${actionHtml}
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+
+          renderCartBar();
+        }
+
+        function renderCartBar() {
+          const bar = document.getElementById('sticky-cart-bar');
+          const { itemCount, grandTotal, gstPercent } = calculateTotals();
+          if (state.view !== 'menu' || itemCount === 0) {
+            bar.classList.add('hidden');
+            return;
+          }
+          bar.classList.remove('hidden');
+          document.getElementById('cart-bar-count').textContent = String(itemCount);
+          document.getElementById('cart-bar-total').textContent = formatINR(grandTotal);
+          document.getElementById('cart-bar-sub').textContent =
+            gstPercent > 0 ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} · incl. ${gstPercent}% GST` : `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
+        }
+
+        /* ---------- Cart Operations ---------- */
+        function updateCartQty(dishId, delta) {
+          const dish = state.menu.find((d) => d.id === dishId);
+          if (!dish) return;
+          if (delta > 0 && !dish.inStock) {
+            showToast('This item is currently sold out.', 'error');
+            return;
+          }
+          const next = Math.max(0, (Number(state.cart[dishId]) || 0) + delta);
+          if (next === 0) {
+            delete state.cart[dishId];
+          } else {
+            state.cart[dishId] = next;
+          }
+          persistCart();
+          renderMenuView();
+          if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+            renderCartModal();
+          }
+        }
+
+        /* ---------- Cart Modal ---------- */
+        function openCartModal() {
+          const totals = calculateTotals();
+          if (totals.itemCount === 0) {
+            showToast('Add a dish first to view your order.');
+            return;
+          }
+          document.getElementById('cart-body-checkout').classList.remove('hidden');
+          document.getElementById('cart-footer-checkout').classList.remove('hidden');
+          document.getElementById('cart-body-sent').classList.add('hidden');
+          document.getElementById('clear-cart-confirm').classList.add('hidden');
+          document.getElementById('checkout-ref-error').classList.add('hidden');
+
+          // Ensure detected table is pre-filled if user hasn't typed a custom ref yet
+          if (!state.orderForm.ref && state.detectedTable) {
+            state.orderForm.ref = state.detectedTable;
+          }
+
+          document.getElementById('checkout-ref').value = state.orderForm.ref;
+          document.getElementById('checkout-note').value = state.orderForm.note;
+          syncOrderTypeUI();
+          renderCartModal();
+          document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+          document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function syncOrderTypeUI() {
+          const buttons = document.querySelectorAll('#order-type-group button');
+          buttons.forEach((btn) => {
+            const active = btn.getAttribute('data-order-type') === state.orderForm.type;
+            btn.setAttribute('aria-checked', String(active));
+            btn.className = active
+              ? 'py-2 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm cursor-pointer transition-colors'
+              : 'py-2 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink cursor-pointer transition-colors';
+          });
+        }
+
+        function renderCartModal() {
+          const totals = calculateTotals();
+          const list = document.getElementById('cart-items-list');
+
+          if (totals.items.length === 0) {
+            closeCartModal();
+            return;
+          }
+
+          document.getElementById('cart-modal-subtitle').textContent = `${totals.itemCount} ${
+            totals.itemCount === 1 ? 'item' : 'items'
+          } · Send directly to ${state.settings.businessName || 'shop'}`;
+
+          list.innerHTML = totals.items
+            .map(
+              ({ dish, qty, lineTotal }) => `
+              <div class="py-3 flex items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="diet-badge ${dish.veg ? 'diet-badge-veg' : 'diet-badge-nonveg'} mt-1" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-ink truncate">${escapeHtml(dish.name)}</div>
+                    <div class="text-xs text-stone-500 tabular-nums">${formatINR(dish.price)} each</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="inline-flex items-center h-8 rounded-lg border border-stone-200 bg-stone-50 overflow-hidden">
+                    <button type="button" data-cart-dec="${escapeHtml(
+                      dish.id
+                    )}" aria-label="Decrease ${escapeHtml(
+                dish.name
+              )}" class="w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 font-bold cursor-pointer">−</button>
+                    <span class="min-w-[24px] text-center text-xs font-bold tabular-nums">${qty}</span>
+                    <button type="button" data-cart-inc="${escapeHtml(
+                      dish.id
+                    )}" aria-label="Increase ${escapeHtml(
+                dish.name
+              )}" class="w-7 h-full flex items-center justify-center text-stone-700 hover:bg-stone-200 font-bold cursor-pointer">+</button>
+                  </div>
+                  <span class="w-16 text-right text-sm font-bold text-ink tabular-nums">${formatINR(
+                    lineTotal
+                  )}</span>
+                </div>
+              </div>
+            `
+            )
+            .join('');
+
+          document.getElementById('summary-subtotal').textContent = formatINR(totals.subtotal);
+          const gstRow = document.getElementById('summary-gst-row');
+          if (totals.gstPercent > 0) {
+            gstRow.classList.remove('hidden');
+            document.getElementById('summary-gst-label').textContent = `GST (${totals.gstPercent}%)`;
+            document.getElementById('summary-gst').textContent = formatINR(totals.gstAmount);
+          } else {
+            gstRow.classList.add('hidden');
+          }
+          document.getElementById('summary-total').textContent = formatINR(totals.grandTotal);
+
+          const preview = buildOrderMessage(
+            totals,
+            state.orderForm.ref,
+            state.orderForm.type,
+            state.orderForm.note
+          );
+          document.getElementById('whatsapp-preview-text').textContent = preview;
+        }
+
+        async function handleCopyOrder() {
+          const totals = calculateTotals();
+          if (totals.itemCount === 0) return;
+          const msg = buildOrderMessage(
+            totals,
+            state.orderForm.ref || state.detectedTable || 'Walk-in',
+            state.orderForm.type,
+            state.orderForm.note
+          );
+          const ok = await copyTextToClipboard(msg);
+          showToast(ok ? 'Order text copied to clipboard.' : 'Could not copy automatically.', ok ? 'success' : 'error');
+        }
+
+        async function handleSendWhatsApp() {
+          const totals = calculateTotals();
+          if (totals.itemCount === 0) return;
+
+          const refInput = document.getElementById('checkout-ref');
+          const errEl = document.getElementById('checkout-ref-error');
+          const refVal = refInput.value.trim();
+
+          if (!refVal) {
+            errEl.classList.remove('hidden');
+            refInput.focus();
+            showToast('Please enter Table # or Customer Name.', 'error');
+            return;
+          }
+
+          errEl.classList.add('hidden');
+          state.orderForm.ref = refVal;
+          state.orderForm.note = document.getElementById('checkout-note').value.trim();
+
+          const msg = buildOrderMessage(totals, refVal, state.orderForm.type, state.orderForm.note);
+          const waUrl = buildWaUrl(state.settings.whatsappNumber, msg);
+
+          // Copy message silently
+          await copyTextToClipboard(msg);
+
+          // Log order to owner's local history
+          const orderLog = {
+            id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+            createdAt: new Date().toISOString(),
+            orderType: state.orderForm.type,
+            customerRef: refVal,
+            note: state.orderForm.note,
+            itemCount: totals.itemCount,
+            subtotal: totals.subtotal,
+            gstPercent: totals.gstPercent,
+            gstAmount: totals.gstAmount,
+            grandTotal: totals.grandTotal,
+            items: totals.items.map(({ dish, qty, lineTotal }) => ({
+              name: dish.name,
+              qty,
+              price: dish.price,
+              lineTotal,
+            })),
+            message: msg,
+          };
+          state.orders.unshift(orderLog);
+          if (state.orders.length > 100) state.orders.length = 100;
+          persistOrders();
+
+          // Open WhatsApp via safe anchor click (popup/iframe friendly)
+          openExternalLink(waUrl);
+
+          // Switch modal to confirmation view
+          document.getElementById('cart-body-checkout').classList.add('hidden');
+          document.getElementById('cart-footer-checkout').classList.add('hidden');
+          document.getElementById('cart-body-sent').classList.remove('hidden');
+          document.getElementById('sent-wa-direct-link').href = waUrl;
+          document.getElementById('sent-order-meta').textContent = `${orderLog.id} · ${orderLog.orderType} · ${orderLog.customerRef} · ${formatINR(orderLog.grandTotal)}`;
+
+          showToast('Message copied & WhatsApp opened.', 'success');
+        }
+
+        /* ---------- Render View 2: QR Card Generator ---------- */
+        function renderOfflineQrFallback(holder, seedText) {
+          // Deterministic clean visual matrix SVG fallback when qrcodejs CDN is unavailable
+          let hash = 2166136261;
+          for (let i = 0; i < seedText.length; i++) {
+            hash ^= seedText.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+          }
+          const size = 21;
+          const cell = 10;
+          const cells = [];
+
+          const isFinder = (r, c) =>
+            (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+          const drawFinder = (ox, oy) => {
+            cells.push(`<rect x="${ox * cell}" y="${oy * cell}" width="${7 * cell}" height="${7 * cell}" fill="#1c1917" rx="4"/>`);
+            cells.push(`<rect x="${(ox + 1) * cell}" y="${(oy + 1) * cell}" width="${5 * cell}" height="${5 * cell}" fill="#ffffff" rx="2"/>`);
+            cells.push(`<rect x="${(ox + 2) * cell}" y="${(oy + 2) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#1c1917" rx="1"/>`);
+          };
+          drawFinder(0, 0);
+          drawFinder(size - 7, 0);
+          drawFinder(0, size - 7);
+
+          let s = hash >>> 0;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (isFinder(r, c)) continue;
+              s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+              if ((s & 3) === 0 || (s & 5) === 1) {
+                cells.push(
+                  `<rect x="${c * cell}" y="${r * cell}" width="${cell - 0.5}" height="${cell - 0.5}" fill="#1c1917" rx="1.5"/>`
+                );
+              }
+            }
+          }
+
+          holder.innerHTML = `<svg viewBox="0 0 ${size * cell} ${size * cell}" width="210" height="210" role="img" aria-label="Offline QR preview">${cells.join('')}</svg>`;
+        }
+
+        function renderQrView() {
+          renderBranding();
+
+          const urlInput = document.getElementById('qr-base-url');
+          const tableInput = document.getElementById('qr-table-label');
+          if (document.activeElement !== urlInput) {
+            urlInput.value = state.settings.qrBaseUrl || getDefaultBaseUrl();
+          }
+          if (document.activeElement !== tableInput) {
+            tableInput.value = state.settings.qrTableLabel || 'Table 1';
+          }
+
+          const targetUrl = buildTableUrl(urlInput.value, tableInput.value);
+          state.lastQrUrl = targetUrl;
+
+          document.getElementById('qr-url-preview').textContent = targetUrl;
+          document.getElementById('qr-card-table-badge').textContent =
+            tableInput.value.trim() || 'Table 1';
+
+          const holder = document.getElementById('qr-canvas-holder');
+          const notice = document.getElementById('qr-fallback-notice');
+          holder.innerHTML = '';
+
+          if (typeof window.QRCode !== 'undefined') {
+            try {
+              state.qrInstance = new window.QRCode(holder, {
+                text: targetUrl,
+                width: 210,
+                height: 210,
+                colorDark: '#1c1917',
+                colorLight: '#ffffff',
+                correctLevel: window.QRCode.CorrectLevel.H,
+              });
+              notice.classList.add('hidden');
+            } catch (_err) {
+              renderOfflineQrFallback(holder, targetUrl);
+              notice.classList.remove('hidden');
+            }
+          } else {
+            renderOfflineQrFallback(holder, targetUrl);
+            notice.classList.remove('hidden');
+          }
+        }
+
+        function downloadQrPng() {
+          const holder = document.getElementById('qr-canvas-holder');
+          const canvas = holder.querySelector('canvas');
+          const img = holder.querySelector('img');
+          let dataUrl = '';
+
+          if (canvas && canvas.toDataURL) {
+            dataUrl = canvas.toDataURL('image/png');
+          } else if (img && img.src && img.src.startsWith('data:image')) {
+            dataUrl = img.src;
+          }
+
+          if (!dataUrl) {
+            showToast('Live QR canvas unavailable offline. Try Print Card instead.', 'error');
+            return;
+          }
+
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `qr-${slugify(state.settings.qrTableLabel || 'table')}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('QR code PNG downloaded.', 'success');
+        }
+
+        /* ---------- Render View 3: Owner Studio ---------- */
+        function renderThemeSwatches() {
+          const holder = document.getElementById('theme-swatches');
+          holder.innerHTML = THEME_PRESETS.map((preset) => {
+            const active =
+              String(state.settings.themeColor).toLowerCase() === preset.hex.toLowerCase();
+            return `
+              <button
+                type="button"
+                data-theme-hex="${preset.hex}"
+                aria-pressed="${active}"
+                class="h-10 pl-2 pr-3.5 rounded-xl border ${
+                  active ? 'border-stone-900 bg-stone-50 ring-1 ring-stone-900/15' : 'border-stone-200 bg-white hover:border-stone-300'
+                } inline-flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer transition-colors"
+              >
+                <span class="w-5 h-5 rounded-md flex items-center justify-center text-white text-[11px]" style="background-color:${preset.hex}">
+                  ${active ? '✓' : ''}
+                </span>
+                <span>${escapeHtml(preset.name)}</span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        function renderOwnerBranding() {
+          document.getElementById('setting-name').value = state.settings.businessName || '';
+          document.getElementById('setting-tagline').value = state.settings.tagline || '';
+          document.getElementById('setting-phone').value = state.settings.whatsappNumber || '';
+          const gst = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
+          document.getElementById('setting-gst').value = String(gst);
+          document.getElementById('setting-gst-range').value = String(gst);
+
+          const cleanPhone = sanitizePhone(state.settings.whatsappNumber);
+          document.getElementById('setting-phone-hint').textContent = cleanPhone
+            ? `Orders will open wa.me/${cleanPhone}`
+            : 'Leave empty to let customers pick a WhatsApp contact manually.';
+
+          renderThemeSwatches();
+        }
+
+        function renderInventoryList() {
+          const inStockCount = state.menu.filter((d) => d.inStock).length;
+          document.getElementById('inventory-summary').textContent = `${state.menu.length} total · ${inStockCount} in stock`;
+
+          const q = state.filters.inventorySearch.trim().toLowerCase();
+          const filtered = state.menu.filter((d) => {
+            if (!q) return true;
+            return `${d.name} ${d.category} ${d.description}`.toLowerCase().includes(q);
+          });
+
+          const list = document.getElementById('inventory-list');
+          if (filtered.length === 0) {
+            list.innerHTML = `<div class="p-8 text-center text-sm text-stone-500">No items match your filter.</div>`;
+            return;
+          }
+
+          list.innerHTML = filtered
+            .map((dish) => {
+              const badgeCls = dish.veg ? 'diet-badge-veg' : 'diet-badge-nonveg';
+              return `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/70 transition-colors">
+                  <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <div class="w-10 h-10 rounded-lg bg-stone-100 flex items-center justify-center text-xl shrink-0" aria-hidden="true">
+                      ${escapeHtml(dish.emoji || '🍽️')}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <span class="diet-badge ${badgeCls}" aria-hidden="true"></span>
+                        <span class="text-sm font-semibold text-ink truncate">${escapeHtml(dish.name)}</span>
+                      </div>
+                      <div class="mt-0.5 text-xs text-stone-500 flex flex-wrap items-center gap-x-1.5">
+                        <span>${escapeHtml(dish.category)}</span>
+                        ${dish.bestseller ? '<span aria-hidden="true">·</span><span class="text-amber-700 font-medium">★ Bestseller</span>' : ''}
+                        ${!dish.inStock ? '<span aria-hidden="true">·</span><span class="text-red-700 font-medium">Sold Out</span>' : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <!-- Inline Price Editor -->
+                    <label class="inline-flex items-center rounded-lg border border-stone-200 bg-white px-2 h-9 focus-within:border-[var(--brand)]">
+                      <span class="text-xs text-stone-500 mr-1">₹</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="99999"
+                        step="1"
+                        value="${dish.price}"
+                        data-price-id="${escapeHtml(dish.id)}"
+                        aria-label="Price for ${escapeHtml(dish.name)}"
+                        class="w-16 text-xs font-bold text-ink tabular-nums bg-transparent focus:outline-none text-right"
+                      />
+                    </label>
+
+                    <!-- Bestseller Toggle -->
+                    <button
+                      type="button"
+                      data-toggle-star="${escapeHtml(dish.id)}"
+                      title="Toggle Bestseller"
+                      aria-label="Toggle bestseller for ${escapeHtml(dish.name)}"
+                      class="h-9 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                        dish.bestseller
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
+                          : 'bg-white border-stone-200 text-stone-400 hover:text-amber-700'
+                      }"
+                    >
+                      ★
+                    </button>
+
+                    <!-- Instant In Stock / Sold Out Toggle -->
+                    <button
+                      type="button"
+                      data-toggle-stock="${escapeHtml(dish.id)}"
+                      class="h-9 px-3 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        dish.inStock
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                          : 'bg-red-50 border-red-200 text-red-800 hover:bg-red-100'
+                      }"
+                    >
+                      ${dish.inStock ? 'In Stock' : 'Sold Out'}
+                    </button>
+
+                    <!-- Delete Item -->
+                    <button
+                      type="button"
+                      data-delete-id="${escapeHtml(dish.id)}"
+                      aria-label="Delete ${escapeHtml(dish.name)}"
+                      title="Delete item"
+                      class="w-9 h-9 rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-red-700 hover:border-red-200 hover:bg-red-50 flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        function renderOrdersLog() {
+          const container = document.getElementById('orders-log-container');
+          const clearBtn = document.getElementById('clear-orders-btn');
+
+          if (state.orders.length === 0) {
+            clearBtn.classList.add('hidden');
+            container.innerHTML = `
+              <div class="p-8 text-center">
+                <p class="text-sm font-semibold text-ink">No orders logged yet</p>
+                <p class="text-xs text-stone-500 mt-1">
+                  Orders sent via WhatsApp from the Live Menu will appear here automatically.
+                </p>
+              </div>
+            `;
+            return;
+          }
+
+          clearBtn.classList.remove('hidden');
+          container.innerHTML = `<div class="divide-y divide-stone-100">${state.orders
+            .map((ord) => {
+              const dt = new Date(ord.createdAt);
+              const timeStr = isNaN(dt.getTime())
+                ? ''
+                : dt.toLocaleString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+              const itemsText = Array.isArray(ord.items)
+                ? ord.items.map((it) => `${it.name} × ${it.qty}`).join(', ')
+                : '';
+              const waUrl = buildWaUrl(state.settings.whatsappNumber, ord.message || '');
+
+              return `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                      <span class="font-bold text-ink tabular-nums">${escapeHtml(ord.id)}</span>
+                      <span class="text-stone-300" aria-hidden="true">·</span>
+                      <span class="font-semibold text-stone-800">${escapeHtml(ord.customerRef)}</span>
+                      <span class="text-stone-300" aria-hidden="true">·</span>
+                      <span class="text-xs text-stone-500">${escapeHtml(ord.orderType)}</span>
+                      <span class="text-stone-300" aria-hidden="true">·</span>
+                      <span class="text-xs text-stone-500 tabular-nums">${escapeHtml(timeStr)}</span>
+                    </div>
+                    <p class="text-xs text-stone-600 truncate">${escapeHtml(itemsText)}</p>
+                    ${
+                      ord.note
+                        ? `<p class="text-xs text-stone-500 italic">Note: ${escapeHtml(ord.note)}</p>`
+                        : ''
+                    }
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-bold text-ink tabular-nums mr-1">${formatINR(
+                      ord.grandTotal
+                    )}</span>
+                    <button
+                      type="button"
+                      data-copy-order-id="${escapeHtml(ord.id)}"
+                      class="h-8 px-2.5 rounded-lg border border-stone-200 bg-white hover:border-stone-300 text-xs font-semibold text-stone-700 cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                    <a
+                      href="${waUrl}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="h-8 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}</div>`;
+        }
+
+        function renderOwnerView() {
+          renderBranding();
+          renderOwnerBranding();
+          renderInventoryList();
+          renderOrdersLog();
+        }
+
+        /* ---------- Add Dish Veg/Non-Veg Toggle UI ---------- */
+        function syncAddDishVegUI() {
+          const vegBtn = document.getElementById('dish-type-veg');
+          const nonVegBtn = document.getElementById('dish-type-nonveg');
+          if (state.addDishVeg) {
+            vegBtn.className =
+              'px-2.5 py-1.5 rounded-md bg-white text-emerald-800 shadow-sm inline-flex items-center gap-1.5 cursor-pointer';
+            nonVegBtn.className =
+              'px-2.5 py-1.5 rounded-md text-stone-600 inline-flex items-center gap-1.5 cursor-pointer';
+          } else {
+            nonVegBtn.className =
+              'px-2.5 py-1.5 rounded-md bg-white text-red-800 shadow-sm inline-flex items-center gap-1.5 cursor-pointer';
+            vegBtn.className =
+              'px-2.5 py-1.5 rounded-md text-stone-600 inline-flex items-center gap-1.5 cursor-pointer';
+          }
+        }
+
+        /* ---------- JSON Export / Import ---------- */
+        function handleExportJson() {
+          const payload = {
+            app: 'MenuFlow QR',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            settings: state.settings,
+            menu: state.menu,
+            orders: state.orders,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], {
+            type: 'application/json',
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `menuflow-${slugify(state.settings.businessName)}-backup.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON downloaded.', 'success');
+        }
+
+        function handleImportJson(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || '{}'));
+              if (!data || typeof data !== 'object') {
+                throw new Error('Invalid JSON format');
+              }
+              if (!Array.isArray(data.menu)) {
+                throw new Error('Missing menu array in backup file');
+              }
+              const validMenu = data.menu
+                .filter((d) => d && typeof d.name === 'string' && d.name.trim())
+                .map((d) => ({
+                  id: String(d.id || generateId('dish')),
+                  name: String(d.name).trim().slice(0, 60),
+                  category: String(d.category || 'Snacks').trim().slice(0, 30),
+                  price: Math.max(1, Math.round(Number(d.price) || 100)),
+                  emoji: String(d.emoji || '🍽️').slice(0, 4),
+                  veg: Boolean(d.veg),
+                  bestseller: Boolean(d.bestseller),
+                  inStock: d.inStock !== false,
+                  description: String(d.description || '').slice(0, 140),
+                }));
+
+              if (validMenu.length === 0) {
+                throw new Error('No valid dishes found in backup');
+              }
+
+              if (data.settings && typeof data.settings === 'object') {
+                state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+                state.settings.gstPercent = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
+                applyTheme(state.settings.themeColor);
+                persistSettings();
+              }
+
+              state.menu = validMenu;
+              persistMenu();
+
+              if (Array.isArray(data.orders)) {
+                state.orders = data.orders.slice(0, 100);
+                persistOrders();
+              }
+
+              // Remove any cart entries for deleted IDs
+              Object.keys(state.cart).forEach((id) => {
+                if (!state.menu.some((d) => d.id === id)) delete state.cart[id];
+              });
+              persistCart();
+
+              renderOwnerView();
+              renderMenuView();
+              showToast(`Imported ${validMenu.length} dishes successfully.`, 'success');
+            } catch (err) {
+              showToast('Invalid JSON backup file: ' + (err.message || 'parse error'), 'error');
+            }
+          };
+          reader.onerror = () => showToast('Failed to read selected file.', 'error');
+          reader.readAsText(file);
+        }
+
+        /* ---------- Event Listeners ---------- */
+        function bindEvents() {
+          // Top Navigation Tabs
+          document.querySelectorAll('nav [data-view]').forEach((btn) => {
+            btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+          });
+          document.getElementById('brand-home-btn').addEventListener('click', () => switchView('menu'));
+
+          // Clear detected table banner
+          document.getElementById('clear-table-btn').addEventListener('click', () => {
+            state.detectedTable = '';
+            state.orderForm.ref = '';
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.delete('table');
+              window.history.replaceState({}, '', u.toString());
+            } catch (_err) {
+              // ignore
+            }
+            renderBranding();
+            showToast('Table selection cleared.');
+          });
+
+          // Live Menu Search
+          const searchInput = document.getElementById('menu-search');
+          const clearSearchBtn = document.getElementById('clear-search-btn');
+          searchInput.addEventListener('input', () => {
+            state.filters.search = searchInput.value;
+            clearSearchBtn.classList.toggle('hidden', !searchInput.value);
+            renderMenuView();
+          });
+          clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            state.filters.search = '';
+            clearSearchBtn.classList.add('hidden');
+            renderMenuView();
+          });
+
+          // Veg & Bestseller toggles
+          const vegBtn = document.getElementById('toggle-veg-btn');
+          const bsBtn = document.getElementById('toggle-bestseller-btn');
+          vegBtn.addEventListener('click', () => {
+            state.filters.vegOnly = !state.filters.vegOnly;
+            vegBtn.setAttribute('aria-pressed', String(state.filters.vegOnly));
+            vegBtn.className = state.filters.vegOnly
+              ? 'h-11 px-3.5 rounded-xl bg-emerald-50 border border-emerald-600 text-xs font-semibold text-emerald-900 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors'
+              : 'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            renderMenuView();
+          });
+          bsBtn.addEventListener('click', () => {
+            state.filters.bestsellerOnly = !state.filters.bestsellerOnly;
+            bsBtn.setAttribute('aria-pressed', String(state.filters.bestsellerOnly));
+            bsBtn.className = state.filters.bestsellerOnly
+              ? 'h-11 px-3.5 rounded-xl bg-amber-50 border border-amber-500 text-xs font-semibold text-amber-900 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors'
+              : 'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            renderMenuView();
+          });
+
+          // Category Tabs delegation
+          document.getElementById('category-tabs').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-cat]');
+            if (!btn) return;
+            state.filters.category = btn.getAttribute('data-cat');
+            renderMenuView();
+          });
+
+          // Reset empty filters
+          document.getElementById('reset-filters-btn').addEventListener('click', () => {
+            state.filters.search = '';
+            state.filters.category = 'All';
+            state.filters.vegOnly = false;
+            state.filters.bestsellerOnly = false;
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            vegBtn.setAttribute('aria-pressed', 'false');
+            vegBtn.className =
+              'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            bsBtn.setAttribute('aria-pressed', 'false');
+            bsBtn.className =
+              'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            renderMenuView();
+          });
+
+          // Menu Grid Add / Qty controls delegation
+          document.getElementById('menu-grid').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'add' || action === 'inc') updateCartQty(id, 1);
+            else if (action === 'dec') updateCartQty(id, -1);
+          });
+
+          // Sticky Cart Bar & Modal Controls
+          document.getElementById('open-cart-btn').addEventListener('click', openCartModal);
+          document.getElementById('close-cart-btn').addEventListener('click', closeCartModal);
+          document.getElementById('cart-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'cart-modal') closeCartModal();
+          });
+
+          // Cart Modal item adjusters
+          document.getElementById('cart-items-list').addEventListener('click', (e) => {
+            const inc = e.target.closest('[data-cart-inc]');
+            const dec = e.target.closest('[data-cart-dec]');
+            if (inc) updateCartQty(inc.getAttribute('data-cart-inc'), 1);
+            else if (dec) updateCartQty(dec.getAttribute('data-cart-dec'), -1);
+          });
+
+          // Inline Clear Cart confirmation
+          document.getElementById('clear-cart-btn').addEventListener('click', () => {
+            document.getElementById('clear-cart-confirm').classList.remove('hidden');
+          });
+          document.getElementById('clear-cart-cancel').addEventListener('click', () => {
+            document.getElementById('clear-cart-confirm').classList.add('hidden');
+          });
+          document.getElementById('clear-cart-yes').addEventListener('click', () => {
+            state.cart = {};
+            persistCart();
+            document.getElementById('clear-cart-confirm').classList.add('hidden');
+            closeCartModal();
+            renderMenuView();
+            showToast('Cart cleared.');
+          });
+
+          // Order Type Segmented Control
+          document.getElementById('order-type-group').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-order-type]');
+            if (!btn) return;
+            state.orderForm.type = btn.getAttribute('data-order-type');
+            syncOrderTypeUI();
+            renderCartModal();
+          });
+
+          // Checkout live inputs
+          document.getElementById('checkout-ref').addEventListener('input', (e) => {
+            state.orderForm.ref = e.target.value;
+            if (e.target.value.trim()) {
+              document.getElementById('checkout-ref-error').classList.add('hidden');
+            }
+            const totals = calculateTotals();
+            document.getElementById('whatsapp-preview-text').textContent = buildOrderMessage(
+              totals,
+              state.orderForm.ref,
+              state.orderForm.type,
+              state.orderForm.note
+            );
+          });
+          document.getElementById('checkout-note').addEventListener('input', (e) => {
+            state.orderForm.note = e.target.value;
+            const totals = calculateTotals();
+            document.getElementById('whatsapp-preview-text').textContent = buildOrderMessage(
+              totals,
+              state.orderForm.ref,
+              state.orderForm.type,
+              state.orderForm.note
+            );
+          });
+
+          // WhatsApp Send & Copy
+          document.getElementById('copy-order-btn').addEventListener('click', handleCopyOrder);
+          document.getElementById('send-wa-btn').addEventListener('click', handleSendWhatsApp);
+
+          document.getElementById('sent-new-order-btn').addEventListener('click', () => {
+            state.cart = {};
+            state.orderForm.note = '';
+            persistCart();
+            closeCartModal();
+            renderMenuView();
+            showToast('Ready for a new order.');
+          });
+          document.getElementById('sent-keep-editing-btn').addEventListener('click', () => {
+            document.getElementById('cart-body-sent').classList.add('hidden');
+            document.getElementById('cart-body-checkout').classList.remove('hidden');
+            document.getElementById('cart-footer-checkout').classList.remove('hidden');
+          });
+
+          // QR Generator Events
+          document.getElementById('qr-base-url').addEventListener('input', (e) => {
+            state.settings.qrBaseUrl = e.target.value;
+            persistSettings();
+            renderQrView();
+          });
+          document.getElementById('qr-table-label').addEventListener('input', (e) => {
+            state.settings.qrTableLabel = e.target.value;
+            persistSettings();
+            renderQrView();
+          });
+          document.getElementById('qr-quick-presets').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-preset]');
+            if (!btn) return;
+            state.settings.qrTableLabel = btn.getAttribute('data-preset');
+            document.getElementById('qr-table-label').value = state.settings.qrTableLabel;
+            persistSettings();
+            renderQrView();
+          });
+          document.getElementById('qr-print-btn').addEventListener('click', () => window.print());
+          document.getElementById('qr-copy-link-btn').addEventListener('click', async () => {
+            const ok = await copyTextToClipboard(state.lastQrUrl || '');
+            showToast(ok ? 'Table QR link copied.' : 'Unable to copy link.', ok ? 'success' : 'error');
+          });
+          document.getElementById('qr-download-btn').addEventListener('click', downloadQrPng);
+          document.getElementById('qr-preview-table-btn').addEventListener('click', () => {
+            const tbl = (state.settings.qrTableLabel || 'Table 1').trim();
+            state.detectedTable = tbl;
+            state.orderForm.ref = tbl;
+            state.orderForm.type = 'Dine-In';
+            switchView('menu');
+            showToast(`Previewing Live Menu for ${tbl}.`);
+          });
+
+          // Owner Studio — Branding & WhatsApp Setup
+          document.getElementById('setting-name').addEventListener('input', (e) => {
+            state.settings.businessName = e.target.value;
+            persistSettings();
+            renderBranding();
+          });
+          document.getElementById('setting-tagline').addEventListener('input', (e) => {
+            state.settings.tagline = e.target.value;
+            persistSettings();
+            renderBranding();
+          });
+          document.getElementById('setting-phone').addEventListener('input', (e) => {
+            state.settings.whatsappNumber = e.target.value;
+            persistSettings();
+            const clean = sanitizePhone(e.target.value);
+            document.getElementById('setting-phone-hint').textContent = clean
+              ? `Orders will open wa.me/${clean}`
+              : 'Leave empty to let customers pick a WhatsApp contact manually.';
+            renderBranding();
+          });
+
+          const syncGst = (val) => {
+            const clamped = Math.min(28, Math.max(0, Number(val) || 0));
+            state.settings.gstPercent = clamped;
+            document.getElementById('setting-gst').value = String(clamped);
+            document.getElementById('setting-gst-range').value = String(clamped);
+            persistSettings();
+            renderBranding();
+            renderCartBar();
+          };
+          document.getElementById('setting-gst').addEventListener('input', (e) => syncGst(e.target.value));
+          document.getElementById('setting-gst-range').addEventListener('input', (e) => syncGst(e.target.value));
+
+          document.getElementById('theme-swatches').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-theme-hex]');
+            if (!btn) return;
+            applyTheme(btn.getAttribute('data-theme-hex'));
+            persistSettings();
+            renderThemeSwatches();
+            showToast('Brand accent color updated.');
+          });
+
+          // Owner Studio — Add Dish Form
+          document.getElementById('emoji-quick-bar').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-emoji]');
+            if (!btn) return;
+            document.getElementById('dish-emoji').value = btn.getAttribute('data-emoji');
+          });
+          document.getElementById('dish-type-veg').addEventListener('click', () => {
+            state.addDishVeg = true;
+            syncAddDishVegUI();
+          });
+          document.getElementById('dish-type-nonveg').addEventListener('click', () => {
+            state.addDishVeg = false;
+            syncAddDishVegUI();
+          });
+
+          document.getElementById('add-dish-form').addEventListener('reset', () => {
+            window.setTimeout(() => {
+              state.addDishVeg = true;
+              syncAddDishVegUI();
+              document.getElementById('dish-emoji').value = '🍽️';
+            }, 0);
+          });
+
+          document.getElementById('add-dish-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('dish-name').value.trim();
+            const category = document.getElementById('dish-category').value;
+            const price = Math.max(1, Math.round(Number(document.getElementById('dish-price').value) || 0));
+            const emoji = document.getElementById('dish-emoji').value.trim() || '🍽️';
+            const description = document.getElementById('dish-desc').value.trim();
+            const bestseller = document.getElementById('dish-bestseller').checked;
+
+            if (!name || price <= 0) {
+              showToast('Please enter a valid dish name and price.', 'error');
+              return;
+            }
+
+            const newDish = {
+              id: generateId('dish'),
+              name,
+              category,
+              price,
+              emoji,
+              veg: state.addDishVeg,
+              bestseller,
+              inStock: true,
+              description,
+            };
+            state.menu.unshift(newDish);
+            persistMenu();
+            renderInventoryList();
+            renderBranding();
+            e.target.reset();
+            showToast(`Added "${name}" to your menu.`, 'success');
+          });
+
+          // Owner Studio — Inventory Filter & Actions
+          document.getElementById('inventory-search').addEventListener('input', (e) => {
+            state.filters.inventorySearch = e.target.value;
+            renderInventoryList();
+          });
+
+          const invList = document.getElementById('inventory-list');
+          invList.addEventListener('click', (e) => {
+            const stockBtn = e.target.closest('button[data-toggle-stock]');
+            if (stockBtn) {
+              const id = stockBtn.getAttribute('data-toggle-stock');
+              const dish = state.menu.find((d) => d.id === id);
+              if (!dish) return;
+              dish.inStock = !dish.inStock;
+              if (!dish.inStock && state.cart[id]) {
+                delete state.cart[id];
+                persistCart();
+              }
+              persistMenu();
+              renderInventoryList();
+              showToast(`${dish.name} marked ${dish.inStock ? 'In Stock' : 'Sold Out'}.`);
+              return;
+            }
+
+            const starBtn = e.target.closest('button[data-toggle-star]');
+            if (starBtn) {
+              const id = starBtn.getAttribute('data-toggle-star');
+              const dish = state.menu.find((d) => d.id === id);
+              if (!dish) return;
+              dish.bestseller = !dish.bestseller;
+              persistMenu();
+              renderInventoryList();
+              showToast(dish.bestseller ? `${dish.name} marked Bestseller.` : `Removed Bestseller tag.`);
+              return;
+            }
+
+            const delBtn = e.target.closest('button[data-delete-id]');
+            if (delBtn) {
+              const id = delBtn.getAttribute('data-delete-id');
+              const dish = state.menu.find((d) => d.id === id);
+              if (!dish) return;
+              openConfirmModal(
+                'Delete dish?',
+                `Remove "${dish.name}" from your menu permanently?`,
+                'Delete',
+                () => {
+                  state.menu = state.menu.filter((d) => d.id !== id);
+                  if (state.cart[id]) delete state.cart[id];
+                  persistMenu();
+                  persistCart();
+                  renderInventoryList();
+                  renderBranding();
+                  showToast(`Deleted "${dish.name}".`);
+                }
+              );
+            }
+          });
+
+          // Inline Price Editing (saves on Enter or blur/change)
+          const commitPriceEdit = (input) => {
+            const id = input.getAttribute('data-price-id');
+            const dish = state.menu.find((d) => d.id === id);
+            if (!dish) return;
+            const nextPrice = Math.max(1, Math.round(Number(input.value) || dish.price));
+            if (nextPrice !== dish.price) {
+              dish.price = nextPrice;
+              persistMenu();
+              showToast(`Updated ${dish.name} price to ${formatINR(nextPrice)}.`, 'success');
+            }
+            input.value = String(dish.price);
+          };
+          invList.addEventListener('change', (e) => {
+            const inp = e.target.closest('input[data-price-id]');
+            if (inp) commitPriceEdit(inp);
+          });
+          invList.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              const inp = e.target.closest('input[data-price-id]');
+              if (inp) {
+                e.preventDefault();
+                inp.blur();
+              }
+            }
+          });
+
+          // Order History Copy & Clear
+          document.getElementById('orders-log-container').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-copy-order-id]');
+            if (!btn) return;
+            const ord = state.orders.find((o) => o.id === btn.getAttribute('data-copy-order-id'));
+            if (!ord) return;
+            const ok = await copyTextToClipboard(ord.message || '');
+            showToast(ok ? 'Order message copied.' : 'Copy failed.', ok ? 'success' : 'error');
+          });
+          document.getElementById('clear-orders-btn').addEventListener('click', () => {
+            openConfirmModal(
+              'Clear order log?',
+              'This permanently deletes all saved WhatsApp order history from this browser.',
+              'Clear Log',
+              () => {
+                state.orders = [];
+                persistOrders();
+                renderOrdersLog();
+                showToast('Order log cleared.');
+              }
+            );
+          });
+
+          // Backup Export / Import / Reset
+          document.getElementById('export-json-btn').addEventListener('click', handleExportJson);
+          document.getElementById('import-json-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            handleImportJson(file);
+            e.target.value = '';
+          });
+          document.getElementById('reset-demo-btn').addEventListener('click', () => {
+            openConfirmModal(
+              'Reset to demo data?',
+              'This restores the default sample cafe menu, branding, and clears current cart items.',
+              'Reset',
+              () => {
+                state.settings = Object.assign({}, DEFAULT_SETTINGS, {
+                  qrBaseUrl: getDefaultBaseUrl(),
+                });
+                state.menu = DEFAULT_MENU.map((d) => Object.assign({}, d));
+                state.cart = {};
+                applyTheme(state.settings.themeColor);
+                persistSettings();
+                persistMenu();
+                persistCart();
+                renderOwnerView();
+                renderMenuView();
+                showToast('Demo menu & settings restored.', 'success');
+              }
+            );
+          });
+
+          // Confirm Modal Controls
+          document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+          document.getElementById('confirm-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'confirm-modal') closeConfirmModal();
+          });
+          document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            const fn = state.pendingConfirmAction;
+            closeConfirmModal();
+            if (typeof fn === 'function') fn();
+          });
+
+          // Escape key closes open modals
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+                closeConfirmModal();
+              } else if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+                closeCartModal();
+              }
+            }
+          });
+        }
+
+        /* ---------- Initialize App ---------- */
+        function init() {
+          applyTheme(state.settings.themeColor);
+          bindEvents();
+          renderMenuView();
+          // Ensure QR renders cleanly once deferred qrcodejs finishes loading
+          window.addEventListener('load', () => {
+            if (state.view === 'qr') renderQrView();
+          });
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else {
+          init();
+        }
+      })();
+    </script>
+  </body>
+</html>

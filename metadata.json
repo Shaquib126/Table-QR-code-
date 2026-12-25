@@ -1,0 +1,6 @@
+{
+  "name": "MenuFlow QR — Table QR & WhatsApp Ordering Studio",
+  "description": "Zero-backend Table QR menu, printable tent card generator, and WhatsApp ordering studio for cafes, restaurants, bakeries, dhabas, and cloud kitchens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
