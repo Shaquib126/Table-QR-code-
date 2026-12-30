@@ -592,7 +592,7 @@
             </div>
 
             <!-- Interactive Diet & Bestseller Toggles -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
               <button
                 id="toggle-veg-btn"
                 type="button"
@@ -601,6 +601,15 @@
               >
                 <span class="diet-badge diet-badge-veg" aria-hidden="true"></span>
                 Veg Only
+              </button>
+              <button
+                id="toggle-jain-btn"
+                type="button"
+                aria-pressed="false"
+                class="h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              >
+                <span aria-hidden="true">🌱</span>
+                Jain Only
               </button>
               <button
                 id="toggle-bestseller-btn"
@@ -1138,14 +1147,23 @@
             id="add-dish-form"
             class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-4"
           >
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-ink">Add New Dish</h3>
-              <button
-                type="reset"
-                class="text-xs font-medium text-stone-500 hover:text-ink cursor-pointer"
-              >
-                Clear form
-              </button>
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="dish-form-title" class="text-sm font-bold text-ink">Add New Dish</h3>
+              <div class="flex items-center gap-3">
+                <button
+                  id="cancel-edit-dish-btn"
+                  type="button"
+                  class="hidden text-xs font-semibold text-stone-600 hover:text-ink cursor-pointer"
+                >
+                  Cancel edit
+                </button>
+                <button
+                  type="reset"
+                  class="text-xs font-medium text-stone-500 hover:text-ink cursor-pointer"
+                >
+                  Clear form
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
@@ -1190,7 +1208,7 @@
                   required
                   min="1"
                   max="99999"
-                  step="1"
+                  step="0.01"
                   placeholder="220"
                   class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
                 />
@@ -1264,10 +1282,51 @@
                   ★ Bestseller
                 </label>
               </div>
+
+              <!-- Spice Level & Allergen / Jain Tags -->
+              <div class="sm:col-span-2 lg:col-span-4">
+                <label for="dish-spice" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Spice Level
+                </label>
+                <select
+                  id="dish-spice"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink"
+                >
+                  <option value="0">0 — Mild / None</option>
+                  <option value="1">1 — Light 🌶️</option>
+                  <option value="2">2 — Medium 🌶️🌶️</option>
+                  <option value="3">3 — Hot 🌶️🌶️🌶️</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-8">
+                <span class="block text-xs font-semibold text-stone-700 mb-1.5">
+                  Dietary &amp; Allergen Tags
+                </span>
+                <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+                  <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-stone-700 cursor-pointer select-none hover:border-stone-300">
+                    <input type="checkbox" name="dish-tags" value="jain" class="w-3.5 h-3.5 rounded accent-[var(--brand)] cursor-pointer" />
+                    🌱 Jain
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-stone-700 cursor-pointer select-none hover:border-stone-300">
+                    <input type="checkbox" name="dish-tags" value="nuts" class="w-3.5 h-3.5 rounded accent-[var(--brand)] cursor-pointer" />
+                    🥜 Nuts
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-stone-700 cursor-pointer select-none hover:border-stone-300">
+                    <input type="checkbox" name="dish-tags" value="dairy" class="w-3.5 h-3.5 rounded accent-[var(--brand)] cursor-pointer" />
+                    🥛 Dairy
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-stone-700 cursor-pointer select-none hover:border-stone-300">
+                    <input type="checkbox" name="dish-tags" value="gf" class="w-3.5 h-3.5 rounded accent-[var(--brand)] cursor-pointer" />
+                    Gluten-Free
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div class="flex justify-end pt-1">
               <button
+                id="dish-submit-btn"
                 type="submit"
                 class="h-10 px-5 rounded-xl text-xs font-semibold brand-btn cursor-pointer inline-flex items-center gap-1.5"
               >
@@ -1275,7 +1334,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                Add Dish to Menu
+                <span id="dish-submit-label">Add Dish to Menu</span>
               </button>
             </div>
           </form>
@@ -1299,9 +1358,58 @@
           </div>
         </section>
 
-        <!-- 3. Placed Order History Log -->
-        <section id="studio-orders" class="scroll-mt-20 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 3. Peak Hours Rush & Placed Order History Log -->
+        <section id="studio-orders" class="scroll-mt-20 space-y-5">
+          <!-- Peak Hours Order Tracker Card (Pure CSS bars) -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-ink">⏰ Peak Hours Rush</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                  Hourly WhatsApp order counts tracked locally on this device (24-hour view).
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span
+                  id="peak-hours-insight"
+                  class="px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold tabular-nums whitespace-nowrap"
+                >
+                  No rush data yet
+                </span>
+                <button
+                  id="reset-peak-hours-btn"
+                  type="button"
+                  class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 cursor-pointer transition-colors"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Pure CSS Bar Chart Container -->
+            <div class="space-y-1.5">
+              <div
+                id="peak-hours-bars"
+                class="h-28 flex items-end gap-0.5 sm:gap-1 pt-4 border-b border-stone-200"
+                role="img"
+                aria-label="Hourly order volume bar chart"
+              ></div>
+              <div class="flex items-center justify-between text-[10px] font-medium text-stone-400 tabular-nums px-0.5">
+                <span>12a</span>
+                <span>6a</span>
+                <span>12p</span>
+                <span>6p</span>
+                <span>11p</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 pt-1">
+              <span id="peak-hours-total" class="tabular-nums">0 total logged orders</span>
+              <span>Hover or tap any bar for exact count</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div>
               <h2 class="text-lg font-bold text-ink">3. WhatsApp Order Log</h2>
               <p class="text-xs text-stone-500 mt-0.5">
@@ -1710,6 +1818,7 @@
           orders: 'menuflow_orders_v1',
           cart: 'menuflow_cart_v1',
           lastOrder: 'menuflow_last_order',
+          peakHours: 'menuflow_peak_hours_v1',
         };
 
         /* ---------- Theme Presets (5 high-contrast options) ---------- */
@@ -1744,6 +1853,8 @@
             veg: true,
             bestseller: true,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'gf'],
             description: '18-hour slow-steeped Chikmagalur Arabica served over crystal ice with orange zest.',
           },
           {
@@ -1755,6 +1866,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'dairy', 'gf'],
             description: 'Equal parts double ristretto and silky micro-foamed milk for a bold, smooth cup.',
           },
           {
@@ -1766,6 +1879,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'nuts', 'dairy', 'gf'],
             description: 'Velvet steamed milk poured over house espresso and roasted hazelnut syrup.',
           },
           {
@@ -1777,6 +1892,8 @@
             veg: true,
             bestseller: true,
             inStock: true,
+            spice: 1,
+            tags: ['jain', 'dairy', 'gf'],
             description: 'Slow-simmered Assam tea infused with crushed ginger, cardamom, and cinnamon.',
           },
           {
@@ -1788,6 +1905,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'gf'],
             description: 'Freshly brewed Darjeeling black tea shaken over ice with peach nectar and mint.',
           },
           {
@@ -1799,6 +1918,8 @@
             veg: true,
             bestseller: true,
             inStock: true,
+            spice: 1,
+            tags: [],
             description: 'Smashed avocado, chili oil, pickled shallots, and toasted sesame on grilled sourdough.',
           },
           {
@@ -1810,6 +1931,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 2,
+            tags: ['dairy'],
             description: 'Flaky butter croissant layered with smoky tandoori paneer, cheddar, and mint chutney.',
           },
           {
@@ -1821,6 +1944,8 @@
             veg: false,
             bestseller: false,
             inStock: true,
+            spice: 2,
+            tags: ['dairy'],
             description: 'Buttermilk-brined chicken tenders in spiced panko crumbs with house garlic aioli.',
           },
           {
@@ -1832,6 +1957,8 @@
             veg: false,
             bestseller: true,
             inStock: true,
+            spice: 3,
+            tags: ['dairy'],
             description: 'Flame-grilled chicken thigh glazed in peri-peri spice with slaw in a toasted brioche bun.',
           },
           {
@@ -1843,6 +1970,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 1,
+            tags: ['nuts', 'dairy'],
             description: 'Penne tossed with roasted mushrooms, basil-walnut pesto, cherry tomatoes, and parmesan.',
           },
           {
@@ -1854,6 +1983,8 @@
             veg: false,
             bestseller: false,
             inStock: true,
+            spice: 2,
+            tags: [],
             description: 'Slow-cooked chili tomato sauce with tender smoked chicken and fresh sweet basil.',
           },
           {
@@ -1865,6 +1996,8 @@
             veg: true,
             bestseller: true,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'dairy', 'gf'],
             description: 'Caramelized crust with a creamy vanilla bean center, served chilled.',
           },
           {
@@ -1876,6 +2009,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 0,
+            tags: ['nuts', 'dairy'],
             description: 'Warm 70% dark couverture walnut brownie dusted with flaky sea salt.',
           },
           {
@@ -1887,6 +2022,8 @@
             veg: true,
             bestseller: false,
             inStock: true,
+            spice: 0,
+            tags: ['jain', 'gf'],
             description: 'Garden mint muddled with fresh lime wedges, cane sugar, and sparkling soda.',
           },
           {
@@ -1898,9 +2035,13 @@
             veg: true,
             bestseller: false,
             inStock: false,
+            spice: 0,
+            tags: ['jain', 'dairy'],
             description: 'Alphonso mango swirl over chilled cream cheese mousse on a butter biscuit base.',
           },
         ];
+
+        const ALLOWED_TAGS = ['jain', 'nuts', 'dairy', 'gf'];
 
         /* ---------- Safe localStorage Helpers ---------- */
         function storageGet(key, fallback) {
@@ -1923,6 +2064,11 @@
           }
         }
 
+        const safeStorage = {
+          get: storageGet,
+          set: storageSet,
+        };
+
         /* ---------- Utility Helpers ---------- */
         function escapeHtml(str) {
           return String(str ?? '')
@@ -1933,9 +2079,101 @@
             .replace(/'/g, '&#39;');
         }
 
-        function formatINR(amount) {
-          const rounded = Math.round(Number(amount) || 0);
-          return '₹' + rounded.toLocaleString('en-IN');
+        function roundMoney(value) {
+          const n = Number(value);
+          if (!Number.isFinite(n)) return 0;
+          return Math.round((n + Number.EPSILON) * 100) / 100;
+        }
+
+        function formatINR(value) {
+          const rounded = roundMoney(value);
+          const isWhole = Math.abs(rounded - Math.round(rounded)) < 1e-9;
+          return (
+            '₹' +
+            rounded.toLocaleString('en-IN', {
+              minimumFractionDigits: isWhole ? 0 : 2,
+              maximumFractionDigits: isWhole ? 0 : 2,
+            })
+          );
+        }
+
+        function normalizeSpice(val) {
+          const n = Math.floor(Number(val));
+          if (!Number.isFinite(n) || n < 0) return 0;
+          return Math.min(3, n);
+        }
+
+        function normalizeTags(raw) {
+          if (!Array.isArray(raw)) return [];
+          const out = [];
+          raw.forEach((t) => {
+            const clean = String(t || '').trim().toLowerCase();
+            if (ALLOWED_TAGS.includes(clean) && !out.includes(clean)) {
+              out.push(clean);
+            }
+          });
+          return out;
+        }
+
+        function normalizeDish(d) {
+          return Object.assign({}, d, {
+            price: Math.max(0.01, roundMoney(d.price || 100)),
+            spice: normalizeSpice(d.spice),
+            tags: normalizeTags(d.tags),
+          });
+        }
+
+        function normalizePeakHours(raw) {
+          const arr = new Array(24).fill(0);
+          if (!Array.isArray(raw)) return arr;
+          for (let i = 0; i < 24; i++) {
+            const n = Math.floor(Number(raw[i]) || 0);
+            arr[i] = n > 0 ? n : 0;
+          }
+          return arr;
+        }
+
+        function formatHourShort(hour) {
+          const h = ((hour % 24) + 24) % 24;
+          if (h === 0) return '12a';
+          if (h === 12) return '12p';
+          return h < 12 ? `${h}a` : `${h - 12}p`;
+        }
+
+        function renderDishBadgesHtml(dish) {
+          const chips = [];
+          const spice = normalizeSpice(dish.spice);
+          if (spice > 0) {
+            chips.push(
+              `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-50 border border-orange-200/80 text-[10px] font-semibold text-orange-900 leading-none" title="Spice level ${spice} of 3">${'🌶️'.repeat(
+                spice
+              )}</span>`
+            );
+          }
+          const tags = normalizeTags(dish.tags);
+          if (tags.includes('jain')) {
+            chips.push(
+              `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[10px] font-semibold text-emerald-900 leading-none">🌱 Jain</span>`
+            );
+          }
+          if (tags.includes('nuts')) {
+            chips.push(
+              `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200/80 text-[10px] font-semibold text-amber-900 leading-none">🥜 Nuts</span>`
+            );
+          }
+          if (tags.includes('dairy')) {
+            chips.push(
+              `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-sky-50 border border-sky-200/80 text-[10px] font-semibold text-sky-900 leading-none">🥛 Dairy</span>`
+            );
+          }
+          if (tags.includes('gf')) {
+            chips.push(
+              `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-700 leading-none">Gluten-Free</span>`
+            );
+          }
+          return chips.length
+            ? `<div class="mt-2 flex flex-wrap items-center gap-1">${chips.join('')}</div>`
+            : '';
         }
 
         function sanitizeWhatsAppNumber(raw) {
@@ -2044,17 +2282,21 @@
         const storedMenu = storageGet(STORAGE_KEYS.menu, null);
         const storedOrders = storageGet(STORAGE_KEYS.orders, []);
         const storedCart = storageGet(STORAGE_KEYS.cart, {});
+        const storedPeakHours = safeStorage.get(STORAGE_KEYS.peakHours, null);
 
         const state = {
           view: 'menu',
           settings: Object.assign({}, DEFAULT_SETTINGS, storedSettings || {}),
-          menu: Array.isArray(storedMenu) && storedMenu.length > 0 ? storedMenu : DEFAULT_MENU.slice(),
+          menu: (Array.isArray(storedMenu) && storedMenu.length > 0 ? storedMenu : DEFAULT_MENU.slice()).map(normalizeDish),
           orders: Array.isArray(storedOrders) ? storedOrders : [],
           cart: storedCart && typeof storedCart === 'object' ? storedCart : {},
+          peakHours: normalizePeakHours(storedPeakHours),
+          editingDishId: null,
           filters: {
             search: '',
             category: 'All',
             vegOnly: false,
+            jainOnly: false,
             bestsellerOnly: false,
             inventorySearch: '',
           },
@@ -2102,6 +2344,68 @@
         }
         function persistCart() {
           storageSet(STORAGE_KEYS.cart, state.cart);
+        }
+        function persistPeakHours() {
+          safeStorage.set(STORAGE_KEYS.peakHours, state.peakHours);
+        }
+
+        /* ---------- Peak Hours Order Tracker ---------- */
+        function logOrderHour() {
+          const hour = new Date().getHours();
+          if (hour >= 0 && hour < 24) {
+            state.peakHours[hour] = (Math.floor(Number(state.peakHours[hour]) || 0)) + 1;
+            persistPeakHours();
+          }
+          renderPeakHoursCard();
+        }
+
+        function renderPeakHoursCard() {
+          const barsEl = document.getElementById('peak-hours-bars');
+          const insightEl = document.getElementById('peak-hours-insight');
+          const totalEl = document.getElementById('peak-hours-total');
+          const resetBtn = document.getElementById('reset-peak-hours-btn');
+          if (!barsEl || !insightEl || !totalEl) return;
+
+          const counts = normalizePeakHours(state.peakHours);
+          const total = counts.reduce((sum, n) => sum + n, 0);
+          const maxCount = Math.max(0, ...counts);
+          const peakHour = maxCount > 0 ? counts.indexOf(maxCount) : -1;
+
+          if (total === 0) {
+            insightEl.textContent = 'No rush data yet';
+            if (resetBtn) resetBtn.classList.add('hidden');
+          } else {
+            const label = `${formatHourShort(peakHour)}–${formatHourShort(peakHour + 1)}`;
+            insightEl.textContent = `Peak: ${label} (${maxCount} ${maxCount === 1 ? 'order' : 'orders'})`;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          }
+
+          totalEl.textContent = `${total} total logged ${total === 1 ? 'order' : 'orders'}`;
+
+          barsEl.innerHTML = counts
+            .map((count, hour) => {
+              const isPeak = maxCount > 0 && count === maxCount;
+              const pct = maxCount > 0 ? Math.round((count / maxCount) * 100) : 0;
+              const heightStyle = count > 0 ? `max(${pct}%, 6px)` : '2px';
+              const barBg = isPeak
+                ? 'bg-brand'
+                : count > 0
+                ? 'bg-stone-400 hover:bg-stone-600'
+                : 'bg-stone-200/80';
+              const tip = `${formatHourShort(hour)}–${formatHourShort(hour + 1)}: ${count} ${
+                count === 1 ? 'order' : 'orders'
+              }`;
+              return `
+                <div class="flex-1 h-full flex items-end justify-center group" title="${escapeHtml(tip)}">
+                  <div
+                    class="w-full rounded-t-sm transition-all duration-200 ${barBg}"
+                    style="height: ${heightStyle};"
+                    aria-label="${escapeHtml(tip)}"
+                  ></div>
+                </div>
+              `;
+            })
+            .join('');
         }
 
         /* ---------- Theme Engine ---------- */
@@ -2156,23 +2460,39 @@
         /* ---------- Pricing & WhatsApp Message Engine ---------- */
         function getCartItems() {
           const items = [];
+          let dirty = false;
           Object.keys(state.cart).forEach((id) => {
-            const qty = Number(state.cart[id]) || 0;
-            if (qty <= 0) return;
+            const rawQty = Number(state.cart[id]);
+            const qty = Math.min(99, Math.floor(Number.isFinite(rawQty) ? rawQty : 0));
+            if (qty <= 0) {
+              delete state.cart[id];
+              dirty = true;
+              return;
+            }
+            if (qty !== state.cart[id]) {
+              state.cart[id] = qty;
+              dirty = true;
+            }
             const dish = state.menu.find((d) => d.id === id);
-            if (!dish) return;
-            items.push({ dish, qty, lineTotal: dish.price * qty });
+            if (!dish) {
+              delete state.cart[id];
+              dirty = true;
+              return;
+            }
+            const lineTotal = roundMoney(dish.price * qty);
+            items.push({ dish, qty, lineTotal });
           });
+          if (dirty) persistCart();
           return items;
         }
 
         function calculateTotals() {
           const items = getCartItems();
-          const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+          const subtotal = roundMoney(items.reduce((sum, item) => roundMoney(sum + item.lineTotal), 0));
           const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
-          const gstPercent = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
-          const gstAmount = Math.round((subtotal * gstPercent) / 100);
-          const grandTotal = subtotal + gstAmount;
+          const gstPercent = Math.min(28, Math.max(0, roundMoney(state.settings.gstPercent || 0)));
+          const gstAmount = roundMoney((subtotal * gstPercent) / 100);
+          const grandTotal = roundMoney(subtotal + gstAmount);
           return { items, itemCount, subtotal, gstPercent, gstAmount, grandTotal };
         }
 
@@ -2323,16 +2643,17 @@
 
           saved.forEach((entry) => {
             if (!entry || !entry.id) return;
-            const qty = Math.max(0, Math.round(Number(entry.qty) || 0));
+            const qty = Math.min(99, Math.max(0, Math.floor(Number(entry.qty) || 0)));
             if (qty <= 0) return;
             const liveDish = state.menu.find((d) => d.id === entry.id && d.inStock);
             if (!liveDish) return;
-            available.push({ id: liveDish.id, name: liveDish.name, price: liveDish.price, qty });
+            const safePrice = roundMoney(liveDish.price);
+            available.push({ id: liveDish.id, name: liveDish.name, price: safePrice, qty });
             count += qty;
-            total += liveDish.price * qty;
+            total = roundMoney(total + roundMoney(safePrice * qty));
           });
 
-          return { items: available, count, total };
+          return { items: available, count, total: roundMoney(total) };
         }
 
         function renderRepeatOrderBar() {
@@ -2384,9 +2705,11 @@
               return false;
             }
             if (state.filters.vegOnly && !dish.veg) return false;
+            if (state.filters.jainOnly && !normalizeTags(dish.tags).includes('jain')) return false;
             if (state.filters.bestsellerOnly && !dish.bestseller) return false;
             if (q) {
-              const hay = `${dish.name} ${dish.description} ${dish.category}`.toLowerCase();
+              const tagText = normalizeTags(dish.tags).join(' ');
+              const hay = `${dish.name} ${dish.description} ${dish.category} ${tagText}`.toLowerCase();
               if (!hay.includes(q)) return false;
             }
             return true;
@@ -2462,6 +2785,8 @@
                       <p class="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-2">${escapeHtml(
                         dish.description || ''
                       )}</p>
+
+                      ${renderDishBadgesHtml(dish)}
                     </div>
                   </div>
 
@@ -2492,18 +2817,29 @@
         }
 
         /* ---------- Cart Operations ---------- */
-        function updateCartQty(dishId, delta) {
-          const dish = state.menu.find((d) => d.id === dishId);
-          if (!dish) return;
-          if (delta > 0 && !dish.inStock) {
+        function updateCartQty(itemId, delta) {
+          const dish = state.menu.find((d) => d.id === itemId);
+          if (!dish) {
+            if (state.cart[itemId] !== undefined) {
+              delete state.cart[itemId];
+              persistCart();
+            }
+            return;
+          }
+          const current = Math.max(0, Math.floor(Number(state.cart[itemId]) || 0));
+          const safeDelta = Math.floor(Number(delta) || 0);
+          if (safeDelta > 0 && !dish.inStock) {
             showToast('This item is currently sold out.', 'error');
             return;
           }
-          const next = Math.max(0, (Number(state.cart[dishId]) || 0) + delta);
-          if (next === 0) {
-            delete state.cart[dishId];
+          const next = Math.min(99, Math.floor(current + safeDelta));
+          if (next <= 0) {
+            delete state.cart[itemId];
           } else {
-            state.cart[dishId] = next;
+            if (current === 99 && safeDelta > 0) {
+              showToast('Maximum quantity per item is 99.');
+            }
+            state.cart[itemId] = next;
           }
           persistCart();
           renderMenuView();
@@ -2685,11 +3021,14 @@
           const lastOrderItems = totals.items.map(({ dish, qty }) => ({
             id: dish.id,
             name: dish.name,
-            price: dish.price,
+            price: roundMoney(dish.price),
             qty,
           }));
           storageSet(STORAGE_KEYS.lastOrder, lastOrderItems);
           renderRepeatOrderBar();
+
+          // Log current hour bucket for Peak Hours Rush tracker
+          logOrderHour();
 
           // Open WhatsApp via safe anchor click (popup/iframe friendly)
           openExternalLink(waUrl);
@@ -2974,6 +3313,7 @@
                         ${dish.bestseller ? '<span aria-hidden="true">·</span><span class="text-amber-700 font-medium">★ Bestseller</span>' : ''}
                         ${!dish.inStock ? '<span aria-hidden="true">·</span><span class="text-red-700 font-medium">Sold Out</span>' : ''}
                       </div>
+                      ${renderDishBadgesHtml(dish)}
                     </div>
                   </div>
 
@@ -2985,13 +3325,24 @@
                         type="number"
                         min="1"
                         max="99999"
-                        step="1"
-                        value="${dish.price}"
+                        step="0.01"
+                        value="${roundMoney(dish.price)}"
                         data-price-id="${escapeHtml(dish.id)}"
                         aria-label="Price for ${escapeHtml(dish.name)}"
                         class="w-16 text-xs font-bold text-ink tabular-nums bg-transparent focus:outline-none text-right"
                       />
                     </label>
+
+                    <!-- Edit Dish (Spice / Tags / Details) -->
+                    <button
+                      type="button"
+                      data-edit-id="${escapeHtml(dish.id)}"
+                      title="Edit dish details, spice & tags"
+                      aria-label="Edit ${escapeHtml(dish.name)}"
+                      class="h-9 px-2.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:border-stone-300 text-xs font-semibold cursor-pointer transition-colors"
+                    >
+                      Edit
+                    </button>
 
                     <!-- Bestseller Toggle -->
                     <button
@@ -3127,7 +3478,42 @@
           renderBranding();
           renderOwnerBranding();
           renderInventoryList();
+          renderPeakHoursCard();
           renderOrdersLog();
+        }
+
+        function resetDishFormMode() {
+          state.editingDishId = null;
+          document.getElementById('dish-form-title').textContent = 'Add New Dish';
+          document.getElementById('dish-submit-label').textContent = 'Add Dish to Menu';
+          document.getElementById('cancel-edit-dish-btn').classList.add('hidden');
+        }
+
+        function loadDishIntoForm(dish) {
+          state.editingDishId = dish.id;
+          document.getElementById('dish-form-title').textContent = `Edit Dish: ${dish.name}`;
+          document.getElementById('dish-submit-label').textContent = 'Save Dish Changes';
+          document.getElementById('cancel-edit-dish-btn').classList.remove('hidden');
+
+          document.getElementById('dish-name').value = dish.name || '';
+          const catSel = document.getElementById('dish-category');
+          if (catSel && Array.from(catSel.options).some((o) => o.value === dish.category)) {
+            catSel.value = dish.category;
+          }
+          document.getElementById('dish-price').value = String(roundMoney(dish.price));
+          document.getElementById('dish-emoji').value = dish.emoji || '🍽️';
+          document.getElementById('dish-desc').value = dish.description || '';
+          document.getElementById('dish-bestseller').checked = Boolean(dish.bestseller);
+          document.getElementById('dish-spice').value = String(normalizeSpice(dish.spice));
+
+          const dishTags = normalizeTags(dish.tags);
+          document.querySelectorAll('input[name="dish-tags"]').forEach((cb) => {
+            cb.checked = dishTags.includes(cb.value);
+          });
+
+          state.addDishVeg = Boolean(dish.veg);
+          syncAddDishVegUI();
+          document.getElementById('add-dish-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         /* ---------- Add Dish Veg/Non-Veg Toggle UI ---------- */
@@ -3151,11 +3537,12 @@
         function handleExportJson() {
           const payload = {
             app: 'MenuFlow QR',
-            version: 1,
+            version: 2,
             exportedAt: new Date().toISOString(),
             settings: state.settings,
             menu: state.menu,
             orders: state.orders,
+            peakHours: state.peakHours,
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], {
             type: 'application/json',
@@ -3189,11 +3576,13 @@
                   id: String(d.id || generateId('dish')),
                   name: String(d.name).trim().slice(0, 60),
                   category: String(d.category || 'Snacks').trim().slice(0, 30),
-                  price: Math.max(1, Math.round(Number(d.price) || 100)),
+                  price: Math.max(0.01, roundMoney(Number(d.price) || 100)),
                   emoji: String(d.emoji || '🍽️').slice(0, 4),
                   veg: Boolean(d.veg),
                   bestseller: Boolean(d.bestseller),
                   inStock: d.inStock !== false,
+                  spice: normalizeSpice(d.spice),
+                  tags: normalizeTags(d.tags),
                   description: String(d.description || '').slice(0, 140),
                 }));
 
@@ -3203,7 +3592,7 @@
 
               if (data.settings && typeof data.settings === 'object') {
                 state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
-                state.settings.gstPercent = Math.min(28, Math.max(0, Number(state.settings.gstPercent) || 0));
+                state.settings.gstPercent = Math.min(28, Math.max(0, roundMoney(state.settings.gstPercent || 0)));
                 applyTheme(state.settings.themeColor);
                 persistSettings();
               }
@@ -3214,6 +3603,11 @@
               if (Array.isArray(data.orders)) {
                 state.orders = data.orders.slice(0, 100);
                 persistOrders();
+              }
+
+              if (Array.isArray(data.peakHours)) {
+                state.peakHours = normalizePeakHours(data.peakHours);
+                persistPeakHours();
               }
 
               // Remove any cart entries for deleted IDs
@@ -3274,8 +3668,9 @@
             renderMenuView();
           });
 
-          // Veg & Bestseller toggles
+          // Veg, Jain & Bestseller toggles
           const vegBtn = document.getElementById('toggle-veg-btn');
+          const jainBtn = document.getElementById('toggle-jain-btn');
           const bsBtn = document.getElementById('toggle-bestseller-btn');
           vegBtn.addEventListener('click', () => {
             state.filters.vegOnly = !state.filters.vegOnly;
@@ -3283,6 +3678,14 @@
             vegBtn.className = state.filters.vegOnly
               ? 'h-11 px-3.5 rounded-xl bg-emerald-50 border border-emerald-600 text-xs font-semibold text-emerald-900 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors'
               : 'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            renderMenuView();
+          });
+          jainBtn.addEventListener('click', () => {
+            state.filters.jainOnly = !state.filters.jainOnly;
+            jainBtn.setAttribute('aria-pressed', String(state.filters.jainOnly));
+            jainBtn.className = state.filters.jainOnly
+              ? 'h-11 px-3.5 rounded-xl bg-emerald-50 border border-emerald-600 text-xs font-semibold text-emerald-900 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors'
+              : 'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
             renderMenuView();
           });
           bsBtn.addEventListener('click', () => {
@@ -3307,12 +3710,16 @@
             state.filters.search = '';
             state.filters.category = 'All';
             state.filters.vegOnly = false;
+            state.filters.jainOnly = false;
             state.filters.bestsellerOnly = false;
             searchInput.value = '';
             clearSearchBtn.classList.add('hidden');
             vegBtn.setAttribute('aria-pressed', 'false');
             vegBtn.className =
               'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+            jainBtn.setAttribute('aria-pressed', 'false');
+            jainBtn.className =
+              'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
             bsBtn.setAttribute('aria-pressed', 'false');
             bsBtn.className =
               'h-11 px-3.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700 hover:border-stone-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
@@ -3522,11 +3929,20 @@
             syncAddDishVegUI();
           });
 
+          document.getElementById('cancel-edit-dish-btn').addEventListener('click', () => {
+            document.getElementById('add-dish-form').reset();
+          });
+
           document.getElementById('add-dish-form').addEventListener('reset', () => {
             window.setTimeout(() => {
+              resetDishFormMode();
               state.addDishVeg = true;
               syncAddDishVegUI();
               document.getElementById('dish-emoji').value = '🍽️';
+              document.getElementById('dish-spice').value = '0';
+              document.querySelectorAll('input[name="dish-tags"]').forEach((cb) => {
+                cb.checked = false;
+              });
             }, 0);
           });
 
@@ -3534,14 +3950,39 @@
             e.preventDefault();
             const name = document.getElementById('dish-name').value.trim();
             const category = document.getElementById('dish-category').value;
-            const price = Math.max(1, Math.round(Number(document.getElementById('dish-price').value) || 0));
+            const price = Math.max(0.01, roundMoney(Number(document.getElementById('dish-price').value) || 0));
             const emoji = document.getElementById('dish-emoji').value.trim() || '🍽️';
             const description = document.getElementById('dish-desc').value.trim();
             const bestseller = document.getElementById('dish-bestseller').checked;
+            const spice = normalizeSpice(document.getElementById('dish-spice').value);
+            const tags = normalizeTags(
+              Array.from(document.querySelectorAll('input[name="dish-tags"]:checked')).map((cb) => cb.value)
+            );
 
             if (!name || price <= 0) {
               showToast('Please enter a valid dish name and price.', 'error');
               return;
+            }
+
+            if (state.editingDishId) {
+              const target = state.menu.find((d) => d.id === state.editingDishId);
+              if (target) {
+                target.name = name;
+                target.category = category;
+                target.price = price;
+                target.emoji = emoji;
+                target.veg = state.addDishVeg;
+                target.bestseller = bestseller;
+                target.spice = spice;
+                target.tags = tags;
+                target.description = description;
+                persistMenu();
+                renderInventoryList();
+                renderBranding();
+                e.target.reset();
+                showToast(`Updated "${name}".`, 'success');
+                return;
+              }
             }
 
             const newDish = {
@@ -3553,6 +3994,8 @@
               veg: state.addDishVeg,
               bestseller,
               inStock: true,
+              spice,
+              tags,
               description,
             };
             state.menu.unshift(newDish);
@@ -3571,6 +4014,14 @@
 
           const invList = document.getElementById('inventory-list');
           invList.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('button[data-edit-id]');
+            if (editBtn) {
+              const id = editBtn.getAttribute('data-edit-id');
+              const dish = state.menu.find((d) => d.id === id);
+              if (dish) loadDishIntoForm(dish);
+              return;
+            }
+
             const stockBtn = e.target.closest('button[data-toggle-stock]');
             if (stockBtn) {
               const id = stockBtn.getAttribute('data-toggle-stock');
@@ -3611,6 +4062,9 @@
                 () => {
                   state.menu = state.menu.filter((d) => d.id !== id);
                   if (state.cart[id]) delete state.cart[id];
+                  if (state.editingDishId === id) {
+                    document.getElementById('add-dish-form').reset();
+                  }
                   persistMenu();
                   persistCart();
                   renderInventoryList();
@@ -3626,13 +4080,14 @@
             const id = input.getAttribute('data-price-id');
             const dish = state.menu.find((d) => d.id === id);
             if (!dish) return;
-            const nextPrice = Math.max(1, Math.round(Number(input.value) || dish.price));
+            const parsed = roundMoney(Number(input.value));
+            const nextPrice = parsed >= 1 ? parsed : dish.price;
             if (nextPrice !== dish.price) {
               dish.price = nextPrice;
               persistMenu();
               showToast(`Updated ${dish.name} price to ${formatINR(nextPrice)}.`, 'success');
             }
-            input.value = String(dish.price);
+            input.value = String(roundMoney(dish.price));
           };
           invList.addEventListener('change', (e) => {
             const inp = e.target.closest('input[data-price-id]');
@@ -3657,6 +4112,21 @@
             const ok = await copyTextToClipboard(ord.message || '');
             showToast(ok ? 'Order message copied.' : 'Copy failed.', ok ? 'success' : 'error');
           });
+          // Peak Hours Stats Reset
+          document.getElementById('reset-peak-hours-btn').addEventListener('click', () => {
+            openConfirmModal(
+              'Reset peak hours?',
+              'Clear all hourly rush statistics stored on this device?',
+              'Reset Stats',
+              () => {
+                state.peakHours = new Array(24).fill(0);
+                persistPeakHours();
+                renderPeakHoursCard();
+                showToast('Peak hours data reset.');
+              }
+            );
+          });
+
           document.getElementById('clear-orders-btn').addEventListener('click', () => {
             openConfirmModal(
               'Clear order log?',
