@@ -630,6 +630,46 @@
             role="tablist"
             aria-label="Filter by category"
           ></div>
+
+          <!-- Optional Scheduled Items Notice (only shown when out-of-hours dishes exist) -->
+          <div
+            id="scheduled-notice-row"
+            class="hidden flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 pt-0.5"
+          >
+            <span id="scheduled-notice-text">Some items are only available during scheduled hours.</span>
+            <button
+              id="toggle-scheduled-btn"
+              type="button"
+              aria-pressed="false"
+              class="font-semibold text-brand hover:underline cursor-pointer whitespace-nowrap"
+            >
+              Show scheduled items
+            </button>
+          </div>
+        </div>
+
+        <!-- Dismissible Cart Reconciliation Banner (price changes / removed items) -->
+        <div
+          id="cart-reconcile-banner"
+          role="status"
+          aria-live="polite"
+          class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 flex items-start justify-between gap-3"
+        >
+          <div class="text-xs sm:text-sm leading-relaxed min-w-0">
+            <strong class="font-bold">Cart updated:</strong>
+            <span id="cart-reconcile-text"></span>
+          </div>
+          <button
+            id="dismiss-reconcile-btn"
+            type="button"
+            aria-label="Dismiss cart update notice"
+            class="w-7 h-7 rounded-lg text-amber-800 hover:bg-amber-100 flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
         <!-- Quick Re-Order ("Order Again") Bar -->
@@ -1322,6 +1362,59 @@
                   </label>
                 </div>
               </div>
+
+              <!-- Prep Time (ETA) & Daily Menu Schedule -->
+              <div class="lg:col-span-3">
+                <label for="dish-prep" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Prep Time (mins)
+                </label>
+                <input
+                  id="dish-prep"
+                  type="number"
+                  min="1"
+                  max="180"
+                  step="1"
+                  value="10"
+                  placeholder="10"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
+                />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="dish-avail-from" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Available From (24h, optional)
+                </label>
+                <input
+                  id="dish-avail-from"
+                  type="time"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
+                />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label for="dish-avail-to" class="block text-xs font-semibold text-stone-700 mb-1">
+                  Available To (24h, optional)
+                </label>
+                <input
+                  id="dish-avail-to"
+                  type="time"
+                  class="w-full h-10 px-3 rounded-lg bg-stone-50 border border-stone-200 text-sm text-ink tabular-nums"
+                />
+              </div>
+
+              <div class="lg:col-span-1 flex items-end">
+                <button
+                  id="dish-clear-schedule-btn"
+                  type="button"
+                  title="Clear schedule (All Day)"
+                  class="w-full h-10 px-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-semibold text-stone-600 cursor-pointer whitespace-nowrap"
+                >
+                  All Day
+                </button>
+              </div>
+              <p class="sm:col-span-2 lg:col-span-12 -mt-2 text-[11px] text-stone-500">
+                Leave schedule blank for All Day availability. Overnight windows like 20:00 to 02:00 are supported.
+              </p>
             </div>
 
             <div class="flex justify-end pt-1">
@@ -1732,36 +1825,67 @@
         <!-- Modal Footer Actions (Checkout view) -->
         <div
           id="cart-footer-checkout"
-          class="px-5 py-4 border-t border-stone-100 bg-white flex items-center gap-2.5 shrink-0"
+          class="px-5 py-3.5 border-t border-stone-100 bg-white space-y-2.5 shrink-0"
         >
-          <button
-            id="copy-order-btn"
-            type="button"
-            class="h-12 px-4 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-ink text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          <!-- Inline Reconciliation Warning inside Cart Modal -->
+          <div
+            id="cart-modal-reconcile-banner"
+            class="hidden px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-950 flex items-start justify-between gap-2"
           >
-            Copy Text
-          </button>
-          <button
-            id="send-wa-btn"
-            type="button"
-            class="flex-1 h-12 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
-          >
-            <svg
-              class="w-4 h-4 flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+            <span id="cart-modal-reconcile-text"></span>
+            <button
+              id="dismiss-modal-reconcile-btn"
+              type="button"
+              aria-label="Dismiss notice"
+              class="text-amber-800 font-bold leading-none px-1 cursor-pointer shrink-0"
             >
-              <path
-                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
-              ></path>
-            </svg>
-            Order on WhatsApp
-          </button>
+              ×
+            </button>
+          </div>
+
+          <!-- Emerald Estimated Ready Time (ETA) Badge -->
+          <div
+            id="cart-eta-badge"
+            class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 flex items-center justify-between gap-2 text-xs"
+          >
+            <span id="cart-eta-text" class="font-semibold tabular-nums">
+              ⏱ Estimated Ready Time: 10–15 mins
+            </span>
+            <span id="cart-eta-note" class="text-[10px] font-medium text-emerald-700 whitespace-nowrap hidden">
+              +5m bulk buffer
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              id="copy-order-btn"
+              type="button"
+              class="h-12 px-4 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-ink text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              Copy Text
+            </button>
+            <button
+              id="send-wa-btn"
+              type="button"
+              class="flex-1 h-12 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
+            >
+              <svg
+                class="w-4 h-4 flex-shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                ></path>
+              </svg>
+              Order on WhatsApp
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1817,6 +1941,7 @@
           menu: 'menuflow_menu_v1',
           orders: 'menuflow_orders_v1',
           cart: 'menuflow_cart_v1',
+          cartPrices: 'menuflow_cart_prices_v1',
           lastOrder: 'menuflow_last_order',
           peakHours: 'menuflow_peak_hours_v1',
         };
@@ -1855,6 +1980,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'gf'],
+            prepMins: 5,
+            availableFrom: '',
+            availableTo: '',
             description: '18-hour slow-steeped Chikmagalur Arabica served over crystal ice with orange zest.',
           },
           {
@@ -1868,6 +1996,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'dairy', 'gf'],
+            prepMins: 6,
+            availableFrom: '',
+            availableTo: '',
             description: 'Equal parts double ristretto and silky micro-foamed milk for a bold, smooth cup.',
           },
           {
@@ -1881,6 +2012,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'nuts', 'dairy', 'gf'],
+            prepMins: 7,
+            availableFrom: '',
+            availableTo: '',
             description: 'Velvet steamed milk poured over house espresso and roasted hazelnut syrup.',
           },
           {
@@ -1894,6 +2028,9 @@
             inStock: true,
             spice: 1,
             tags: ['jain', 'dairy', 'gf'],
+            prepMins: 8,
+            availableFrom: '',
+            availableTo: '',
             description: 'Slow-simmered Assam tea infused with crushed ginger, cardamom, and cinnamon.',
           },
           {
@@ -1907,6 +2044,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'gf'],
+            prepMins: 5,
+            availableFrom: '',
+            availableTo: '',
             description: 'Freshly brewed Darjeeling black tea shaken over ice with peach nectar and mint.',
           },
           {
@@ -1920,6 +2060,9 @@
             inStock: true,
             spice: 1,
             tags: [],
+            prepMins: 12,
+            availableFrom: '07:30',
+            availableTo: '12:00',
             description: 'Smashed avocado, chili oil, pickled shallots, and toasted sesame on grilled sourdough.',
           },
           {
@@ -1933,6 +2076,9 @@
             inStock: true,
             spice: 2,
             tags: ['dairy'],
+            prepMins: 10,
+            availableFrom: '',
+            availableTo: '',
             description: 'Flaky butter croissant layered with smoky tandoori paneer, cheddar, and mint chutney.',
           },
           {
@@ -1946,6 +2092,9 @@
             inStock: true,
             spice: 2,
             tags: ['dairy'],
+            prepMins: 14,
+            availableFrom: '',
+            availableTo: '',
             description: 'Buttermilk-brined chicken tenders in spiced panko crumbs with house garlic aioli.',
           },
           {
@@ -1959,6 +2108,9 @@
             inStock: true,
             spice: 3,
             tags: ['dairy'],
+            prepMins: 18,
+            availableFrom: '',
+            availableTo: '',
             description: 'Flame-grilled chicken thigh glazed in peri-peri spice with slaw in a toasted brioche bun.',
           },
           {
@@ -1972,6 +2124,9 @@
             inStock: true,
             spice: 1,
             tags: ['nuts', 'dairy'],
+            prepMins: 16,
+            availableFrom: '',
+            availableTo: '',
             description: 'Penne tossed with roasted mushrooms, basil-walnut pesto, cherry tomatoes, and parmesan.',
           },
           {
@@ -1985,6 +2140,9 @@
             inStock: true,
             spice: 2,
             tags: [],
+            prepMins: 20,
+            availableFrom: '18:00',
+            availableTo: '01:00',
             description: 'Slow-cooked chili tomato sauce with tender smoked chicken and fresh sweet basil.',
           },
           {
@@ -1998,6 +2156,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'dairy', 'gf'],
+            prepMins: 5,
+            availableFrom: '',
+            availableTo: '',
             description: 'Caramelized crust with a creamy vanilla bean center, served chilled.',
           },
           {
@@ -2011,6 +2172,9 @@
             inStock: true,
             spice: 0,
             tags: ['nuts', 'dairy'],
+            prepMins: 7,
+            availableFrom: '',
+            availableTo: '',
             description: 'Warm 70% dark couverture walnut brownie dusted with flaky sea salt.',
           },
           {
@@ -2024,6 +2188,9 @@
             inStock: true,
             spice: 0,
             tags: ['jain', 'gf'],
+            prepMins: 5,
+            availableFrom: '',
+            availableTo: '',
             description: 'Garden mint muddled with fresh lime wedges, cane sugar, and sparkling soda.',
           },
           {
@@ -2037,6 +2204,9 @@
             inStock: false,
             spice: 0,
             tags: ['jain', 'dairy'],
+            prepMins: 5,
+            availableFrom: '',
+            availableTo: '',
             description: 'Alphonso mango swirl over chilled cream cheese mousse on a butter biscuit base.',
           },
         ];
@@ -2115,11 +2285,163 @@
           return out;
         }
 
+        function normalizePrepMins(val) {
+          const n = Math.floor(Number(val));
+          if (!Number.isFinite(n) || n <= 0) return 10;
+          return Math.min(180, n);
+        }
+
+        function normalizeTimeHHMM(raw) {
+          const s = String(raw || '').trim();
+          const m = s.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+          return m ? `${m[1]}:${m[2]}` : '';
+        }
+
+        function timeToMinutes(hhmm) {
+          const valid = normalizeTimeHHMM(hhmm);
+          if (!valid) return null;
+          const parts = valid.split(':');
+          return Number(parts[0]) * 60 + Number(parts[1]);
+        }
+
+        function formatScheduleLabel(item) {
+          const from = normalizeTimeHHMM(item && item.availableFrom);
+          const to = normalizeTimeHHMM(item && item.availableTo);
+          if (!from || !to || from === to) return 'All Day';
+          return `${from}–${to}`;
+        }
+
+        function isItemAvailableNow(item, now) {
+          const fromMins = timeToMinutes(item && item.availableFrom);
+          const toMins = timeToMinutes(item && item.availableTo);
+          if (fromMins === null || toMins === null || fromMins === toMins) {
+            return true;
+          }
+          const refDate = now instanceof Date ? now : new Date();
+          const nowMins = refDate.getHours() * 60 + refDate.getMinutes();
+          if (fromMins < toMins) {
+            // Daytime window (e.g. 07:30–11:30)
+            return nowMins >= fromMins && nowMins < toMins;
+          }
+          // Overnight window (e.g. 20:00–02:00)
+          return nowMins >= fromMins || nowMins < toMins;
+        }
+
+        function calculateOrderEta(items, totalQty) {
+          if (!Array.isArray(items) || items.length === 0) return null;
+          const maxPrep = items.reduce(
+            (mx, it) => Math.max(mx, normalizePrepMins(it.dish && it.dish.prepMins)),
+            0
+          );
+          const safeQty = Math.max(0, Math.floor(Number(totalQty) || 0));
+          const buffer = safeQty > 4 ? 5 : 0;
+          const minMins = maxPrep + buffer;
+          const maxMins = minMins + 5;
+          return {
+            minMins,
+            maxMins,
+            bufferApplied: buffer > 0,
+            label: `${minMins}–${maxMins} mins`,
+          };
+        }
+
+        function reconcileCartWithMenu(savedCart, liveMenu, savedPrices, now) {
+          const cleanCart = {};
+          const cleanPrices = {};
+          const removed = [];
+          const priceChanges = [];
+          const refNow = now instanceof Date ? now : new Date();
+          const menuMap = new Map();
+          (Array.isArray(liveMenu) ? liveMenu : []).forEach((d) => {
+            if (d && d.id) menuMap.set(d.id, d);
+          });
+
+          const rawCart = savedCart && typeof savedCart === 'object' ? savedCart : {};
+          const prevPrices = savedPrices && typeof savedPrices === 'object' ? savedPrices : {};
+
+          Object.keys(rawCart).forEach((id) => {
+            const entry = rawCart[id];
+            const isObj = entry && typeof entry === 'object';
+            const rawQty = Number(isObj ? entry.qty : entry);
+            const qty = Math.min(99, Math.floor(Number.isFinite(rawQty) ? rawQty : 0));
+            const oldPriceRaw = isObj ? entry.price : prevPrices[id];
+            const oldPriceNum = Number(oldPriceRaw);
+            const hasOldPrice = oldPriceRaw !== undefined && oldPriceRaw !== null && Number.isFinite(oldPriceNum) && oldPriceNum > 0;
+
+            if (qty <= 0) {
+              return;
+            }
+
+            const liveDish = menuMap.get(id);
+            if (!liveDish) {
+              removed.push({ id, name: (isObj && entry.name) || 'An item', reason: 'no longer available' });
+              return;
+            }
+
+            if (liveDish.inStock === false) {
+              removed.push({ id, name: liveDish.name, reason: 'sold out' });
+              return;
+            }
+
+            if (!isItemAvailableNow(liveDish, refNow)) {
+              removed.push({
+                id,
+                name: liveDish.name,
+                reason: `available ${formatScheduleLabel(liveDish)}`,
+              });
+              return;
+            }
+
+            const livePriceNum = Number(liveDish.price);
+            const safePrice = Number.isFinite(livePriceNum) && livePriceNum > 0 ? roundMoney(livePriceNum) : 0;
+
+            if (hasOldPrice && Math.abs(roundMoney(oldPriceNum) - safePrice) >= 0.01) {
+              priceChanges.push({
+                id,
+                name: liveDish.name,
+                oldPrice: roundMoney(oldPriceNum),
+                newPrice: safePrice,
+              });
+            }
+
+            cleanCart[id] = qty;
+            cleanPrices[id] = safePrice;
+          });
+
+          const parts = [];
+          if (removed.length > 0) {
+            parts.push(
+              removed.map((r) => `${r.name} removed (${r.reason})`).join('; ')
+            );
+          }
+          if (priceChanges.length > 0) {
+            parts.push(
+              priceChanges
+                .map((p) => `${p.name} price updated ${formatINR(p.oldPrice)} → ${formatINR(p.newPrice)}`)
+                .join('; ')
+            );
+          }
+
+          return {
+            cart: cleanCart,
+            prices: cleanPrices,
+            removed,
+            priceChanges,
+            changed: removed.length > 0 || priceChanges.length > 0,
+            summary: parts.join('. '),
+          };
+        }
+
         function normalizeDish(d) {
+          const parsedPrice = Number(d && d.price);
+          const safePrice = Number.isFinite(parsedPrice) && parsedPrice > 0 ? roundMoney(parsedPrice) : 100;
           return Object.assign({}, d, {
-            price: Math.max(0.01, roundMoney(d.price || 100)),
-            spice: normalizeSpice(d.spice),
-            tags: normalizeTags(d.tags),
+            price: Math.max(0.01, safePrice),
+            spice: normalizeSpice(d && d.spice),
+            tags: normalizeTags(d && d.tags),
+            prepMins: normalizePrepMins(d && d.prepMins),
+            availableFrom: normalizeTimeHHMM(d && d.availableFrom),
+            availableTo: normalizeTimeHHMM(d && d.availableTo),
           });
         }
 
@@ -2298,6 +2620,7 @@
             vegOnly: false,
             jainOnly: false,
             bestsellerOnly: false,
+            showScheduled: false,
             inventorySearch: '',
           },
           orderForm: {
@@ -2344,6 +2667,49 @@
         }
         function persistCart() {
           storageSet(STORAGE_KEYS.cart, state.cart);
+          const nextPrices = {};
+          Object.keys(state.cart).forEach((id) => {
+            const dish = state.menu.find((d) => d.id === id);
+            if (dish) {
+              const p = Number(dish.price);
+              nextPrices[id] = Number.isFinite(p) && p > 0 ? roundMoney(p) : 0;
+            }
+          });
+          storageSet(STORAGE_KEYS.cartPrices, nextPrices);
+        }
+        function showReconcileNotice(message) {
+          const text = String(message || '').trim();
+          const menuBanner = document.getElementById('cart-reconcile-banner');
+          const menuText = document.getElementById('cart-reconcile-text');
+          const modalBanner = document.getElementById('cart-modal-reconcile-banner');
+          const modalText = document.getElementById('cart-modal-reconcile-text');
+
+          if (!text) {
+            if (menuBanner) menuBanner.classList.add('hidden');
+            if (modalBanner) modalBanner.classList.add('hidden');
+            return;
+          }
+
+          if (menuText && menuBanner) {
+            menuText.textContent = text;
+            menuBanner.classList.remove('hidden');
+          }
+          if (modalText && modalBanner) {
+            modalText.textContent = text;
+            modalBanner.classList.remove('hidden');
+          }
+          showToast(`Cart updated: ${text}`, 'error');
+        }
+        function runCartReconciliation(showNotice) {
+          const savedPrices = storageGet(STORAGE_KEYS.cartPrices, {});
+          const res = reconcileCartWithMenu(state.cart, state.menu, savedPrices, new Date());
+          state.cart = res.cart;
+          storageSet(STORAGE_KEYS.cart, res.cart);
+          storageSet(STORAGE_KEYS.cartPrices, res.prices);
+          if (showNotice && res.changed && res.summary) {
+            showReconcileNotice(res.summary);
+          }
+          return res;
         }
         function persistPeakHours() {
           safeStorage.set(STORAGE_KEYS.peakHours, state.peakHours);
@@ -2493,7 +2859,8 @@
           const gstPercent = Math.min(28, Math.max(0, roundMoney(state.settings.gstPercent || 0)));
           const gstAmount = roundMoney((subtotal * gstPercent) / 100);
           const grandTotal = roundMoney(subtotal + gstAmount);
-          return { items, itemCount, subtotal, gstPercent, gstAmount, grandTotal };
+          const eta = calculateOrderEta(items, itemCount);
+          return { items, itemCount, subtotal, gstPercent, gstAmount, grandTotal, eta };
         }
 
         function buildOrderMessage(totals, refText, orderType, noteText) {
@@ -2502,6 +2869,9 @@
           lines.push(`*New Order — ${shop}*`);
           lines.push(`Order Type: ${orderType || 'Dine-In'}`);
           lines.push(`Table / Name: ${(refText || 'Walk-in').trim()}`);
+          if (totals.eta) {
+            lines.push(`Estimated Ready Time: ${totals.eta.label}`);
+          }
           lines.push('');
           lines.push('Items:');
           totals.items.forEach(({ dish, qty, lineTotal }) => {
@@ -2699,8 +3069,28 @@
           renderCategoryTabs();
           renderRepeatOrderBar();
 
+          const now = new Date();
+          const outOfHoursCount = state.menu.filter((d) => !isItemAvailableNow(d, now)).length;
+          const schedRow = document.getElementById('scheduled-notice-row');
+          const schedText = document.getElementById('scheduled-notice-text');
+          const schedBtn = document.getElementById('toggle-scheduled-btn');
+          if (schedRow && schedText && schedBtn) {
+            if (outOfHoursCount > 0) {
+              schedRow.classList.remove('hidden');
+              schedText.textContent = state.filters.showScheduled
+                ? `Showing ${outOfHoursCount} out-of-hours scheduled ${outOfHoursCount === 1 ? 'item' : 'items'}.`
+                : `${outOfHoursCount} scheduled ${outOfHoursCount === 1 ? 'item is' : 'items are'} currently outside serving hours.`;
+              schedBtn.textContent = state.filters.showScheduled ? 'Hide scheduled items' : 'Show scheduled items';
+              schedBtn.setAttribute('aria-pressed', String(state.filters.showScheduled));
+            } else {
+              schedRow.classList.add('hidden');
+            }
+          }
+
           const q = state.filters.search.trim().toLowerCase();
           const filtered = state.menu.filter((dish) => {
+            const availNow = isItemAvailableNow(dish, now);
+            if (!availNow && !state.filters.showScheduled) return false;
             if (state.filters.category !== 'All' && dish.category !== state.filters.category) {
               return false;
             }
@@ -2729,17 +3119,30 @@
             .map((dish) => {
               const qty = Number(state.cart[dish.id]) || 0;
               const soldOut = !dish.inStock;
+              const availNow = isItemAvailableNow(dish, now);
+              const schedLabel = formatScheduleLabel(dish);
+              const isScheduled = schedLabel !== 'All Day';
+              const prepMins = normalizePrepMins(dish.prepMins);
               const badgeClass = dish.veg ? 'diet-badge-veg' : 'diet-badge-nonveg';
               const dietLabel = dish.veg ? 'Vegetarian' : 'Non-vegetarian';
 
               const metaParts = [];
               if (dish.bestseller) metaParts.push('<span class="text-amber-700 font-semibold">★ Bestseller</span>');
               metaParts.push(`<span>${escapeHtml(dish.category)}</span>`);
+              metaParts.push(`<span class="tabular-nums">⏱ ${prepMins}m</span>`);
+              if (isScheduled && availNow) {
+                metaParts.push(`<span class="text-emerald-700 font-medium tabular-nums">${escapeHtml(schedLabel)}</span>`);
+              }
               if (soldOut) metaParts.push('<span class="text-red-700 font-semibold">Sold Out</span>');
+              if (!soldOut && !availNow) {
+                metaParts.push(`<span class="text-amber-800 font-semibold tabular-nums">Available ${escapeHtml(schedLabel)}</span>`);
+              }
 
               let actionHtml = '';
               if (soldOut) {
                 actionHtml = `<span class="h-9 px-3.5 rounded-lg bg-stone-100 text-stone-400 text-xs font-semibold inline-flex items-center select-none whitespace-nowrap">Sold Out</span>`;
+              } else if (!availNow) {
+                actionHtml = `<span class="h-9 px-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold inline-flex items-center select-none whitespace-nowrap tabular-nums">Available ${escapeHtml(schedLabel)}</span>`;
               } else if (qty === 0) {
                 actionHtml = `<button type="button" data-action="add" data-id="${escapeHtml(
                   dish.id
@@ -2830,6 +3233,10 @@
           const safeDelta = Math.floor(Number(delta) || 0);
           if (safeDelta > 0 && !dish.inStock) {
             showToast('This item is currently sold out.', 'error');
+            return;
+          }
+          if (safeDelta > 0 && !isItemAvailableNow(dish, new Date())) {
+            showToast(`Available ${formatScheduleLabel(dish)}.`, 'error');
             return;
           }
           const next = Math.min(99, Math.floor(current + safeDelta));
@@ -2946,6 +3353,18 @@
           }
           document.getElementById('summary-total').textContent = formatINR(totals.grandTotal);
 
+          // Update emerald Estimated Ready Time (ETA) badge
+          const etaBadge = document.getElementById('cart-eta-badge');
+          const etaText = document.getElementById('cart-eta-text');
+          const etaNote = document.getElementById('cart-eta-note');
+          if (totals.eta && etaBadge && etaText) {
+            etaBadge.classList.remove('hidden');
+            etaText.textContent = `⏱ Estimated Ready Time: ${totals.eta.label}`;
+            if (etaNote) etaNote.classList.toggle('hidden', !totals.eta.bufferApplied);
+          } else if (etaBadge) {
+            etaBadge.classList.add('hidden');
+          }
+
           const preview = buildOrderMessage(
             totals,
             state.orderForm.ref,
@@ -2969,6 +3388,18 @@
         }
 
         async function handleSendWhatsApp() {
+          // Reconcile stale items/prices/schedules right before creating WhatsApp link
+          const rec = runCartReconciliation(true);
+          if (rec.changed) {
+            renderMenuView();
+            if (Object.keys(state.cart).length === 0) {
+              closeCartModal();
+            } else {
+              renderCartModal();
+            }
+            return;
+          }
+
           const totals = calculateTotals();
           if (totals.itemCount === 0) return;
 
@@ -3310,6 +3741,14 @@
                       </div>
                       <div class="mt-0.5 text-xs text-stone-500 flex flex-wrap items-center gap-x-1.5">
                         <span>${escapeHtml(dish.category)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="tabular-nums">⏱ ${normalizePrepMins(dish.prepMins)}m</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="tabular-nums ${
+                          !isItemAvailableNow(dish, new Date()) ? 'text-amber-800 font-medium' : ''
+                        }">${escapeHtml(formatScheduleLabel(dish))}${
+                !isItemAvailableNow(dish, new Date()) ? ' (off-hours)' : ''
+              }</span>
                         ${dish.bestseller ? '<span aria-hidden="true">·</span><span class="text-amber-700 font-medium">★ Bestseller</span>' : ''}
                         ${!dish.inStock ? '<span aria-hidden="true">·</span><span class="text-red-700 font-medium">Sold Out</span>' : ''}
                       </div>
@@ -3505,6 +3944,9 @@
           document.getElementById('dish-desc').value = dish.description || '';
           document.getElementById('dish-bestseller').checked = Boolean(dish.bestseller);
           document.getElementById('dish-spice').value = String(normalizeSpice(dish.spice));
+          document.getElementById('dish-prep').value = String(normalizePrepMins(dish.prepMins));
+          document.getElementById('dish-avail-from').value = normalizeTimeHHMM(dish.availableFrom);
+          document.getElementById('dish-avail-to').value = normalizeTimeHHMM(dish.availableTo);
 
           const dishTags = normalizeTags(dish.tags);
           document.querySelectorAll('input[name="dish-tags"]').forEach((cb) => {
@@ -3583,6 +4025,9 @@
                   inStock: d.inStock !== false,
                   spice: normalizeSpice(d.spice),
                   tags: normalizeTags(d.tags),
+                  prepMins: normalizePrepMins(d.prepMins),
+                  availableFrom: normalizeTimeHHMM(d.availableFrom),
+                  availableTo: normalizeTimeHHMM(d.availableTo),
                   description: String(d.description || '').slice(0, 140),
                 }));
 
@@ -3610,11 +4055,8 @@
                 persistPeakHours();
               }
 
-              // Remove any cart entries for deleted IDs
-              Object.keys(state.cart).forEach((id) => {
-                if (!state.menu.some((d) => d.id === id)) delete state.cart[id];
-              });
-              persistCart();
+              // Reconcile cart against imported menu
+              runCartReconciliation(true);
 
               renderOwnerView();
               renderMenuView();
@@ -3631,6 +4073,20 @@
         function bindEvents() {
           // Quick Re-Order ("Order Again") Bar
           document.getElementById('repeat-order-bar').addEventListener('click', handleRepeatLastOrder);
+
+          // Dismissible cart reconciliation banners
+          document.getElementById('dismiss-reconcile-btn').addEventListener('click', () => {
+            document.getElementById('cart-reconcile-banner').classList.add('hidden');
+          });
+          document.getElementById('dismiss-modal-reconcile-btn').addEventListener('click', () => {
+            document.getElementById('cart-modal-reconcile-banner').classList.add('hidden');
+          });
+
+          // Toggle viewing out-of-hours scheduled items on Live Menu
+          document.getElementById('toggle-scheduled-btn').addEventListener('click', () => {
+            state.filters.showScheduled = !state.filters.showScheduled;
+            renderMenuView();
+          });
 
           // Top Navigation Tabs
           document.querySelectorAll('nav [data-view]').forEach((btn) => {
@@ -3940,10 +4396,19 @@
               syncAddDishVegUI();
               document.getElementById('dish-emoji').value = '🍽️';
               document.getElementById('dish-spice').value = '0';
+              document.getElementById('dish-prep').value = '10';
+              document.getElementById('dish-avail-from').value = '';
+              document.getElementById('dish-avail-to').value = '';
               document.querySelectorAll('input[name="dish-tags"]').forEach((cb) => {
                 cb.checked = false;
               });
             }, 0);
+          });
+
+          document.getElementById('dish-clear-schedule-btn').addEventListener('click', () => {
+            document.getElementById('dish-avail-from').value = '';
+            document.getElementById('dish-avail-to').value = '';
+            showToast('Schedule cleared (All Day).');
           });
 
           document.getElementById('add-dish-form').addEventListener('submit', (e) => {
@@ -3955,12 +4420,20 @@
             const description = document.getElementById('dish-desc').value.trim();
             const bestseller = document.getElementById('dish-bestseller').checked;
             const spice = normalizeSpice(document.getElementById('dish-spice').value);
+            const prepMins = normalizePrepMins(document.getElementById('dish-prep').value);
+            const availableFrom = normalizeTimeHHMM(document.getElementById('dish-avail-from').value);
+            const availableTo = normalizeTimeHHMM(document.getElementById('dish-avail-to').value);
             const tags = normalizeTags(
               Array.from(document.querySelectorAll('input[name="dish-tags"]:checked')).map((cb) => cb.value)
             );
 
             if (!name || price <= 0) {
               showToast('Please enter a valid dish name and price.', 'error');
+              return;
+            }
+
+            if ((availableFrom && !availableTo) || (!availableFrom && availableTo)) {
+              showToast('Enter both From and To times, or leave both blank for All Day.', 'error');
               return;
             }
 
@@ -3975,6 +4448,9 @@
                 target.bestseller = bestseller;
                 target.spice = spice;
                 target.tags = tags;
+                target.prepMins = prepMins;
+                target.availableFrom = availableFrom;
+                target.availableTo = availableTo;
                 target.description = description;
                 persistMenu();
                 renderInventoryList();
@@ -3996,6 +4472,9 @@
               inStock: true,
               spice,
               tags,
+              prepMins,
+              availableFrom,
+              availableTo,
               description,
             };
             state.menu.unshift(newDish);
@@ -4196,8 +4675,18 @@
         /* ---------- Initialize App ---------- */
         function init() {
           applyTheme(state.settings.themeColor);
+          // Reconcile saved cart against live menu & schedule on mount
+          runCartReconciliation(true);
           bindEvents();
           renderMenuView();
+          // Auto-refresh menu schedule visibility every minute
+          window.setInterval(() => {
+            if (state.view === 'menu') {
+              renderMenuView();
+            } else if (state.view === 'owner') {
+              renderInventoryList();
+            }
+          }, 60000);
           // Ensure QR renders cleanly once deferred qrcodejs finishes loading
           window.addEventListener('load', () => {
             if (state.view === 'qr') renderQrView();
